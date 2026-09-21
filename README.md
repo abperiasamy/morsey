@@ -1,5 +1,7 @@
 # Morsey — CW Morse Trainer
 
+Version 1.1
+
 A single-file, zero-dependency web app for learning to copy Morse code (CW) by ear. Open it in any modern browser — no build step, no install, no network required. Progress is saved locally.
 
 **Live demo:** https://abperiasamy.github.io/morsey/ (enable GitHub Pages to activate)
