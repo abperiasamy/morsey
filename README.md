@@ -1,6 +1,6 @@
 # Morsey — CW Morse Trainer
 
-Version 1.1
+Version 1.2
 
 A single-file, zero-dependency web app for learning to copy Morse code (CW) by ear. Open it in any modern browser — no build step, no install, no network required. Progress is saved locally.
 
@@ -12,7 +12,7 @@ A single-file, zero-dependency web app for learning to copy Morse code (CW) by e
 - **Progressive drills** — letters (Koch order), numbers, symbols, and a mixed set. New characters unlock automatically as your streak grows.
 - **Ham-radio practice** — random callsigns, common words & Q-codes, prosigns sent as one character, and full QSO phrases (`CQ CQ DE W3AB`, `UR RST IS 599`, …).
 - **Realistic audio** — 600 Hz sine tone generated with the Web Audio API, with proper dit/dah/character timing.
-- **Adjustable speed** — 5–35 WPM character speed, plus Farnsworth (QRS) spacing to slow the gaps while keeping characters crisp.
+- **Adjustable speed** — 5–35 WPM character speed, plus optional Farnsworth (QRS) spacing. Default is 20 WPM characters at a 12 WPM overall pace. QRS Off is standard on-air spacing at the selected WPM.
 - **On-screen + physical keyboard** — type your answer, use `Hint` to reveal the pattern, or `Replay` to hear it again.
 - **Stats & persistence** — streak, accuracy, correct count, and pool size; all settings and progress persist in `localStorage`.
 - **CW reference chart** — full letters/numbers/symbols lookup, one tap away.

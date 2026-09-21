@@ -1,6 +1,6 @@
 <!--
   Morsey — CW Morse Trainer
-  Version 1.1
+  Version 1.2
   Copyright (C) 2026 Anand Babu Periasamy (@abperiasamy on X)
 
   This program is free software: you can redistribute it and/or modify
@@ -326,7 +326,7 @@ function saveProgress(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify({wpm,
 function loadProgress(){
   try{
     const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(!d) return;
-    wpm=d.wpm||20; fwpm=d.fwpm||12;
+    wpm=d.wpm||20; fwpm=d.fwpm??12;
     totalAttempts=d.totalAttempts||0; totalCorrect=d.totalCorrect||0; streak=d.streak||0;
     unlocked=d.unlocked||{letters:4,numbers:4,mixed:6};
     currentSet=d.currentSet||'explore';
@@ -343,8 +343,8 @@ loadProgress();
 const $=id=>document.getElementById(id);
 
 function getChars(){ const n=unlocked[currentSet]||0; if(currentSet==='letters') return KOCH.slice(0,n); if(currentSet==='numbers') return ALL_NUMS.slice(0,n); if(currentSet==='mixed') return [...KOCH.slice(0,Math.ceil(n*.6)),...ALL_NUMS.slice(0,Math.floor(n*.4))]; if(currentSet==='symbols') return ALL_SYMS; return null; }
-function sentenceMorse(s){ return s.split('').map(c=>c===' '?'   ':(MORSE[c]||'')).join('  '); }
-function wordMorse(w){ return w.split('').map(c=>MORSE[c]||'').join('  '); }
+function wordMorse(w){ return [...w].map(c=>MORSE[c]||'').filter(Boolean).join(' '); }
+function sentenceMorse(s){ return s.split(' ').map(wordMorse).filter(Boolean).join('   '); }
 function morseOf(text){
   if(isProsignMode) return PROSIGN_BY_ID[text].code;
   if(isSentenceMode) return sentenceMorse(text);
@@ -352,6 +352,29 @@ function morseOf(text){
   return MORSE[text]||'';
 }
 function getMorse(){ return morseOf(currentTarget); }
+function pushPattern(seq, code, gapBefore){
+  const els=[...code].filter(el=>el==='.'||el==='-');
+  if(!els.length) return;
+  if(seq.length) seq.push({gap:gapBefore});
+  els.forEach((el,i)=>{ if(i) seq.push({gap:1}); seq.push(el); });
+}
+function patternTiming(code){ const seq=[]; pushPattern(seq, code, 1); return seq; }
+function textTiming(text){
+  const seq=[];
+  text.split(' ').filter(Boolean).forEach(word=>{
+    [...word].forEach((ch,ci)=>{
+      const code=MORSE[ch];
+      if(!code) return;
+      pushPattern(seq, code, ci===0?7:3);
+    });
+  });
+  return seq;
+}
+function timingOf(text){
+  if(isProsignMode) return patternTiming(PROSIGN_BY_ID[text].code);
+  if(isSentenceMode||isWordMode) return textTiming(text);
+  return patternTiming(MORSE[text]||'');
+}
 function targetParts(){
   if(isProsignMode){ const p=PROSIGN_BY_ID[currentTarget]; return {sign:p.forms.length>1?p.forms.join('/'):p.id, code:p.code, mean:p.mean}; }
   return {sign:currentTarget, code:getMorse(), mean:''};
@@ -364,38 +387,41 @@ function farnsworthExtra(){
   const charTime=31*(1.2/wpm), totalTime=60/fwpm, gapTime=totalTime-charTime, normalGapTime=19*(1.2/wpm);
   return Math.max(0,(gapTime-normalGapTime)/19);
 }
-function playCode(code,done){
-  const ac=getCtx(); playing=true; audioNodes=[];
-  const dot=dotLen(), extra=farnsworthExtra(); let t=ac.currentTime+0.05;
-  for(let i=0;i<code.length;i++){
-    if(code[i]===' '){t+=dot*2+extra*2;continue;}
-    const dur=code[i]==='.'?dot:dot*3;
+let uiTimer=null;
+function armUi(ms, fn){ clearTimeout(uiTimer); uiTimer=setTimeout(fn, ms); }
+function cancelUi(){ clearTimeout(uiTimer); uiTimer=null; }
+function scheduleTiming(seq, t0, useFarnsworth){
+  const ac=getCtx(); const dot=dotLen(); const extra=useFarnsworth?farnsworthExtra():0;
+  let t=t0; const nodes=[];
+  for(const item of seq){
+    if(typeof item!=='string'){ t+=item.gap*dot+(item.gap>1?item.gap*extra:0); continue; }
+    const dur=item==='.'?dot:dot*3;
     const o=ac.createOscillator(),g=ac.createGain();
     o.connect(g);g.connect(ac.destination); o.frequency.value=600;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.4,t+.005);
     g.gain.setValueAtTime(0.4,t+dur-.005);g.gain.linearRampToValueAtTime(0,t+dur);
-    o.start(t);o.stop(t+dur); audioNodes.push(o);
-    const isLastInChar=(i===code.length-1||code[i+1]===' ');
-    t+=dur+dot+(isLastInChar?extra*3:0);
+    o.start(t);o.stop(t+dur); nodes.push(o); t+=dur;
   }
-  const tid=setTimeout(()=>{playing=false;if(done)done();},(t-ac.currentTime)*1000);
+  return {end:t, nodes};
+}
+function playTiming(seq, done){
+  stopAudio();
+  const ac=getCtx(); playing=true;
+  const {end,nodes}=scheduleTiming(seq, ac.currentTime+0.05, true);
+  audioNodes=nodes;
+  const tid=setTimeout(()=>{playing=false;if(done)done();},Math.max(0,(end-ac.currentTime)*1000));
   audioNodes._tid=tid;
 }
+function playCode(code, done){ playTiming(patternTiming(code), done); }
 function stopAudio(){ audioNodes.forEach(o=>{try{o.stop();}catch(e){}}); if(audioNodes._tid) clearTimeout(audioNodes._tid); audioNodes=[]; playing=false; }
 
 function exploreScheduleChar(ch){
-  const ac=getCtx(); const dot=dotLen(); const code=MORSE[ch]||''; if(!code) return;
+  const code=MORSE[ch]||''; if(!code) return;
+  const ac=getCtx();
   if(explorePlayTime<ac.currentTime+0.01) explorePlayTime=ac.currentTime+0.01;
-  let t=explorePlayTime;
-  for(let i=0;i<code.length;i++){
-    const dur=code[i]==='.'?dot:dot*3;
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.connect(g);g.connect(ac.destination); o.frequency.value=600;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.4,t+.005);
-    g.gain.setValueAtTime(0.4,t+dur-.005);g.gain.linearRampToValueAtTime(0,t+dur);
-    o.start(t);o.stop(t+dur); t+=dur+dot;
-  }
-  explorePlayTime=t+dot*2;
+  const {end,nodes}=scheduleTiming(patternTiming(code), explorePlayTime, false);
+  nodes.forEach(n=>audioNodes.push(n));
+  explorePlayTime=end+dotLen()*3;
 }
 function exploreScheduleSpace(){ const ac=getCtx(); if(explorePlayTime<ac.currentTime+0.01) explorePlayTime=ac.currentTime+0.01; explorePlayTime+=dotLen()*4; }
 
@@ -447,7 +473,7 @@ function setBigChar(ch,cls){ const el=$('big-char'); el.textContent=ch; el.class
 function setSubText(txt,html){ const el=$('sub-text'); if(html) el.innerHTML=html; else el.textContent=txt; }
 
 function nextItem(){
-  typedSoFar=''; showHint=false; hideHintTip();
+  cancelUi(); typedSoFar=''; showHint=false; hideHintTip();
   $('main').className=''; $('feedback').textContent=''; $('feedback').className=''; clearHintHighlight();
   if(currentSet==='callsigns')     currentTarget=randCall();
   else if(currentSet==='common')   currentTarget=WORDS[Math.floor(Math.random()*WORDS.length)];
@@ -455,10 +481,10 @@ function nextItem(){
   else if(currentSet==='sentence') currentTarget=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
   else { const c=getChars(); currentTarget=c[Math.floor(Math.random()*c.length)]; }
   setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||'');
-  updateStats(); playCode(getMorse());
+  updateStats(); playTiming(timingOf(currentTarget));
 }
 
-function replayItem(){ if(isExploreMode||!started||playing) return; playCode(getMorse()); }
+function replayItem(){ if(isExploreMode||!started||playing) return; playTiming(timingOf(currentTarget)); }
 function handleHint(){ if(isExploreMode) return; showHint=!showHint; if(showHint) showHintTip(); else hideHintTip(); }
 function flashKey(ch){ document.querySelectorAll(`.key[data-char="${CSS.escape(ch)}"]`).forEach(k=>{ k.classList.add('pressed'); setTimeout(()=>k.classList.remove('pressed'),150); }); }
 
@@ -493,15 +519,15 @@ function handleKey(key){
       setBigChar('✗','wrong-ans');
       setSubText('', markHtml('bad'));
       $('main').className='wrong';
-      const savedCode=morseOf(currentTarget); typedSoFar=''; playing=true;
-      setTimeout(()=>playCode(savedCode,()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }),700);
+      const saved=timingOf(currentTarget); typedSoFar=''; playing=true;
+      armUi(700, ()=>playTiming(saved, ()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }));
     } else {
       setBigChar(typedSoFar,'correct-ans');
       if(forms.includes(typedSoFar)){
         totalAttempts++;totalCorrect++;streak++;
         setBigChar('✓','correct-ans');
         setSubText('', markHtml('good'));
-        $('main').className='correct'; checkUnlock(); setTimeout(nextItem,isProsignMode?1300:800);
+        $('main').className='correct'; checkUnlock(); armUi(isProsignMode?1300:800, nextItem);
       }
     }
   } else {
@@ -510,13 +536,14 @@ function handleKey(key){
       totalCorrect++;streak++;
       setBigChar('✓','correct-ans');
       setSubText('', markHtml('good'));
-      $('main').className='correct'; checkUnlock(); setTimeout(nextItem,800);
+      $('main').className='correct'; checkUnlock(); armUi(800, nextItem);
     } else {
       streak=0; showHint=false; clearHintHighlight();
       setBigChar('✗','wrong-ans');
       setSubText('', markHtml('bad'));
       $('main').className='wrong';
-      setTimeout(()=>playCode(MORSE[currentTarget],()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }),600);
+      const saved=timingOf(currentTarget); playing=true;
+      armUi(600, ()=>playTiming(saved, ()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }));
     }
   }
   updateStats();
@@ -546,7 +573,7 @@ function resetProgress(){
   showToast('Progress reset');
 }
 function switchSet(s){
-  stopAudio();
+  stopAudio(); cancelUi();
   currentSet=s; isProsignMode=s==='prosigns'; isWordMode=s==='common'||s==='callsigns'||isProsignMode; isSentenceMode=s==='sentence'; isExploreMode=s==='explore';
   document.querySelectorAll('.set-btn').forEach(b=>b.classList.toggle('active',b.dataset.set===s));
   exploreBuffer=[]; clearTimeout(exploreTimer); explorePlayTime=0; typedSoFar='';
