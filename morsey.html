@@ -35,7 +35,7 @@
   #reset-btn:hover { background: #1a0a0a; border-color: #6a2a2a; }
 
   #sets { display: flex; gap: 5px; flex-shrink: 0; }
-  .set-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #555; padding: 0.55rem 2px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; }
+  .set-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #555; padding: 0.55rem 2px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   .set-btn.active { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
 
   #main {
@@ -67,12 +67,18 @@
   .big-char.correct-ans { color: #00ff66; text-shadow: 0 0 16px #00ff66; }
   .big-char.wrong-ans   { color: #ff3a1a; text-shadow: 0 0 16px #ff3a1a; }
 
-  #sub-text { font-size: 0.85rem; color: #cc8800; letter-spacing: 2px; text-align: center; text-shadow: 0 0 6px #cc8800; }
+  #sub-text { font-size: 0.85rem; color: #cc8800; letter-spacing: 2px; text-align: center; text-shadow: 0 0 6px #cc8800; max-width: 100%; padding: 0 8px; }
+  .hint-sign { color: #00ff66; font-weight: bold; font-size: 1.45rem; letter-spacing: 1px; text-shadow: 0 0 8px #00ff66; }
+  .hint-cw { color: #ffb020; font-size: 1.05rem; letter-spacing: 4px; margin-left: 12px; text-shadow: 0 0 6px #cc8800; }
+  .hint-mean { color: #9eb4d8; font-size: 0.85rem; letter-spacing: 0.5px; margin-left: 12px; text-shadow: none; }
+  .mark { display: inline-block; border-radius: 6px; padding: 6px 14px; line-height: 1.4; max-width: 100%; }
+  .mark.bad { background: #1a0000; border: 1px solid #aa2200; }
+  .mark.good { background: #001a00; border: 1px solid #00aa44; }
   #feedback { font-size: 1.2rem; font-weight: bold; min-height: 1.4rem; text-align: center; font-family: 'Courier New', monospace; }
   #feedback.ok  { color: #00ff66; text-shadow: 0 0 10px #00ff66; }
   #feedback.err { color: #ff3a1a; text-shadow: 0 0 10px #ff3a1a; }
 
-  #hover-tip { position: absolute; top: 12px; right: 16px; background: #001a00; border: 1px solid #005500; border-radius: 6px; padding: 4px 12px; font-size: 0.9rem; color: #00cc44; pointer-events: none; opacity: 0; transition: opacity .15s; white-space: nowrap; width: fit-content; height: fit-content; text-shadow: 0 0 6px #00cc44; z-index: 3; }
+  #hover-tip { position: absolute; top: 12px; right: 16px; background: #001a00; border: 1px solid #005500; border-radius: 6px; padding: 4px 12px; font-size: 0.9rem; pointer-events: none; opacity: 0; transition: opacity .15s; white-space: nowrap; width: fit-content; height: fit-content; z-index: 3; }
 
   #keyboard { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
   .kb-row { display: flex; flex-direction: row; gap: 6px; width: 100%; }
@@ -102,6 +108,10 @@
   .ref-item { background: #1c1e30; border: 1.5px solid #252a3d; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
   .ref-char { font-size: 1.2rem; font-weight: bold; color: #c8d8ff; }
   .ref-code { font-size: 0.8rem; color: #6080b0; letter-spacing: 3px; }
+  .ref-mean { font-size: 0.65rem; color: #8090b0; letter-spacing: 0.5px; }
+  .ref-grid-wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .ref-item.playable { cursor: pointer; }
+  .ref-item.playable:hover { border-color: #3a5a9c; }
 
   #unlock-msg { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1a2a4a; border: 2px solid #3a5a9c; color: #a0b4e0; padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; z-index: 100; }
   #unlock-msg.show { opacity: 1; }
@@ -144,6 +154,7 @@
     <div class="ref-section"><div class="ref-title">Letters</div><div class="ref-grid" id="ref-letters"></div></div>
     <div class="ref-section"><div class="ref-title">Numbers</div><div class="ref-grid" id="ref-numbers"></div></div>
     <div class="ref-section"><div class="ref-title">Symbols</div><div class="ref-grid" id="ref-symbols"></div></div>
+    <div class="ref-section"><div class="ref-title">Prosigns — one character, no letter gap. Tap to hear.</div><div class="ref-grid ref-grid-wide" id="ref-prosigns"></div></div>
   </div>
 </div>
 <div id="unlock-msg"></div>
@@ -163,8 +174,9 @@
     <button class="set-btn"        data-set="numbers"   onclick="switchSet('numbers')">123</button>
     <button class="set-btn"        data-set="symbols"   onclick="switchSet('symbols')">Sym</button>
     <button class="set-btn"        data-set="mixed"     onclick="switchSet('mixed')">Mix</button>
-    <button class="set-btn"        data-set="callsigns" onclick="switchSet('callsigns')">Calls</button>
-    <button class="set-btn"        data-set="common"    onclick="switchSet('common')">QCodes</button>
+    <button class="set-btn"        data-set="callsigns" onclick="switchSet('callsigns')">Callsign</button>
+    <button class="set-btn"        data-set="common"    onclick="switchSet('common')">QCode</button>
+    <button class="set-btn"        data-set="prosigns"  onclick="switchSet('prosigns')">Prosign</button>
     <button class="set-btn"        data-set="sentence"  onclick="switchSet('sentence')">QSO</button>
   </div>
 
@@ -283,11 +295,28 @@ const MORSE = {
 const KOCH     = ['K','M','R','S','U','A','P','T','L','O','W','I','N','J','E','F','X','B','D','C','Y','H','G','Z','Q','V'].filter(c=>MORSE[c]);
 const ALL_NUMS = ['0','1','2','3','4','5','6','7','8','9'];
 const ALL_SYMS = ['.', ',', '?', '/', '=', '+', '-', '(', ')', '@', '!', ':', "'"];
-const WORDS    = ['THE','AND','FOR','ARE','BUT','NOT','YOU','ALL','CAN','WAS','ONE','OUR','OUT','DAY','GET','HAS','HOW','NEW','NOW','SEE','TWO','WAY','WHO','CQ','DE','TNX','TU','UR','BK','SK','AR','KN','QSL','QRN','QRM','QRZ','QTH','QSO','RST','ANT','RIG','AGN','WX','FB','CPY','PSE','SRI','CUL','ES','TEST','CALL','OVER','BACK','SEND','COPY','GOOD','BAND','FREQ','NAME'];
+const WORDS    = ['THE','AND','FOR','ARE','BUT','NOT','YOU','ALL','CAN','WAS','ONE','OUR','OUT','DAY','GET','HAS','HOW','NEW','NOW','SEE','TWO','WAY','WHO','CQ','DE','TNX','TU','UR','QSL','QRN','QRM','QRZ','QTH','QSO','RST','ANT','RIG','AGN','WX','FB','CPY','PSE','SRI','CUL','ES','TEST','CALL','OVER','BACK','SEND','COPY','GOOD','BAND','FREQ','NAME'];
 const SENTENCES= ['CQ CQ DE W3AB','TNX FER QSO ES 73','UR RST IS 599','MY NAME IS BOB','QTH IS NEW YORK','ANT IS A DIPOLE','RIG IS AN IC7300','WX IS FINE TODAY','PSE QSL VIA BURO','QSL TU ES CUL','GOOD DX ES 73','PWR IS 100W','FREQ IS 14025 KHZ','HPE CUAGN SRI QRM','TEST DE KD4XZ KD4XZ','QRN IS BAD TODAY','FB ON UR SIGNAL','CPY UR NAME AGN PSE','QRM FROM NEARBY STN','ES TNX FER FB CPY'];
-const SETS     = ['explore','letters','numbers','symbols','mixed','callsigns','common','sentence'];
+// Procedural signals. `code` is the fused pattern (no inter-letter gap).
+// `forms` are accepted answers when two letter-pairs share one pattern.
+const PROSIGNS = [
+  { id:'AR', forms:['AR'],       code:'.-.-.',    mean:'end of message' },
+  { id:'SK', forms:['SK'],       code:'...-.-',   mean:'end of contact' },
+  { id:'BT', forms:['BT'],       code:'-...-',    mean:'break' },
+  { id:'KN', forms:['KN'],       code:'-.--.',    mean:'go only' },
+  { id:'BK', forms:['BK'],       code:'-...-.-',  mean:'break in' },
+  { id:'AS', forms:['AS'],       code:'.-...',    mean:'wait' },
+  { id:'CT', forms:['CT','KA'],  code:'-.-.-',    mean:'start' },
+  { id:'SN', forms:['SN','VE'],  code:'...-.',    mean:'understood' },
+  { id:'AA', forms:['AA'],       code:'.-.-',     mean:'new line' },
+  { id:'CL', forms:['CL'],       code:'-.-..-..', mean:'closing down' },
+  { id:'HH', forms:['HH'],       code:'........', mean:'correction' },
+  { id:'SOS', forms:['SOS'],     code:'...---...', mean:'distress' },
+];
+const PROSIGN_BY_ID = Object.fromEntries(PROSIGNS.map(p=>[p.id,p]));
+const SETS     = ['explore','letters','numbers','symbols','mixed','callsigns','common','prosigns','sentence'];
 const HIGHLIGHT_SETS = new Set(['letters','numbers','symbols','mixed']);
-const PROMPTS  = { letters:'guess the letter', numbers:'guess the number', symbols:'guess the symbol', mixed:'guess the character', callsigns:'guess the callsign', common:'guess the Q-code', sentence:'guess the QSO phrase' };
+const PROMPTS  = { letters:'guess the letter', numbers:'guess the number', symbols:'guess the symbol', mixed:'guess the character', callsigns:'guess the callsign', common:'guess the Q-code', prosigns:'guess the prosign', sentence:'guess the QSO phrase' };
 
 let ctx=null;
 function getCtx(){ if(!ctx) ctx=new(window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; }
@@ -307,7 +336,7 @@ function loadProgress(){
 let wpm=20, fwpm=12, started=true, currentSet='explore', currentTarget='', typedSoFar='';
 let totalAttempts=0, totalCorrect=0, streak=0;
 let unlocked={letters:4, numbers:4, mixed:6};
-let showHint=false, playing=false, isWordMode=false, isSentenceMode=false, isExploreMode=true;
+let showHint=false, playing=false, isWordMode=false, isProsignMode=false, isSentenceMode=false, isExploreMode=true;
 let exploreBuffer=[], exploreTimer=null, explorePlayTime=0, audioNodes=[];
 loadProgress();
 
@@ -316,7 +345,18 @@ const $=id=>document.getElementById(id);
 function getChars(){ const n=unlocked[currentSet]||0; if(currentSet==='letters') return KOCH.slice(0,n); if(currentSet==='numbers') return ALL_NUMS.slice(0,n); if(currentSet==='mixed') return [...KOCH.slice(0,Math.ceil(n*.6)),...ALL_NUMS.slice(0,Math.floor(n*.4))]; if(currentSet==='symbols') return ALL_SYMS; return null; }
 function sentenceMorse(s){ return s.split('').map(c=>c===' '?'   ':(MORSE[c]||'')).join('  '); }
 function wordMorse(w){ return w.split('').map(c=>MORSE[c]||'').join('  '); }
-function getMorse(){ return isSentenceMode?sentenceMorse(currentTarget):isWordMode?wordMorse(currentTarget):MORSE[currentTarget]; }
+function morseOf(text){
+  if(isProsignMode) return PROSIGN_BY_ID[text].code;
+  if(isSentenceMode) return sentenceMorse(text);
+  if(isWordMode) return wordMorse(text);
+  return MORSE[text]||'';
+}
+function getMorse(){ return morseOf(currentTarget); }
+function targetParts(){
+  if(isProsignMode){ const p=PROSIGN_BY_ID[currentTarget]; return {sign:p.forms.length>1?p.forms.join('/'):p.id, code:p.code, mean:p.mean}; }
+  return {sign:currentTarget, code:getMorse(), mean:''};
+}
+function markHtml(kind){ const {sign,code,mean}=targetParts(); return `<span class="mark ${kind}">${hintHtml(sign,code,mean)}</span>`; }
 function randCall(){ const pre=['W','K','N','AA','AB','KA','KB','WA','WB'][Math.floor(Math.random()*9)]; const d=String(Math.floor(Math.random()*10)); let s=''; for(let i=0;i<2+Math.floor(Math.random()*2);i++) s+=KOCH[Math.floor(Math.random()*KOCH.length)]; return pre+d+s; }
 function dotLen(){ return 1.2/wpm; }
 function farnsworthExtra(){
@@ -388,8 +428,18 @@ function renderExplore(){
 
 function clearHintHighlight(){ document.querySelectorAll('.key.hint-highlight').forEach(k=>k.classList.remove('hint-highlight')); }
 function highlightKey(ch){ if(!HIGHLIGHT_SETS.has(currentSet)) return; document.querySelectorAll(`.key[data-char="${CSS.escape(ch)}"]`).forEach(k=>k.classList.add('hint-highlight')); }
-function showHintTip(){ $('hover-tip').textContent=currentTarget+'  '+(MORSE[currentTarget]||getMorse()); $('hover-tip').style.opacity='1'; clearHintHighlight(); if(!isSentenceMode&&!isWordMode) highlightKey(currentTarget); }
-function hideHintTip(){ $('hover-tip').style.opacity='0'; clearHintHighlight(); }
+function hintHtml(sign, code, mean){
+  let html=`<span class="hint-sign">${sign}</span>`;
+  if(code) html+=`<span class="hint-cw">${code}</span>`;
+  if(mean) html+=`<span class="hint-mean">${mean}</span>`;
+  return html;
+}
+function showHintTip(){
+  const {sign,code,mean}=targetParts();
+  setSubText('', hintHtml(sign,code,mean));
+  clearHintHighlight(); if(!isSentenceMode&&!isWordMode) highlightKey(currentTarget);
+}
+function hideHintTip(){ $('hover-tip').style.opacity='0'; clearHintHighlight(); if(!isExploreMode) setSubText(PROMPTS[currentSet]||''); }
 
 function showLearn(){ $('learn-display').style.display='flex'; $('quiz-group').style.display='none'; hideHintTip(); }
 function showQuiz(){ $('learn-display').style.display='none'; $('quiz-group').style.display='flex'; }
@@ -401,6 +451,7 @@ function nextItem(){
   $('main').className=''; $('feedback').textContent=''; $('feedback').className=''; clearHintHighlight();
   if(currentSet==='callsigns')     currentTarget=randCall();
   else if(currentSet==='common')   currentTarget=WORDS[Math.floor(Math.random()*WORDS.length)];
+  else if(currentSet==='prosigns') currentTarget=PROSIGNS[Math.floor(Math.random()*PROSIGNS.length)].id;
   else if(currentSet==='sentence') currentTarget=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
   else { const c=getChars(); currentTarget=c[Math.floor(Math.random()*c.length)]; }
   setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||'');
@@ -435,22 +486,22 @@ function handleKey(key){
 
   if(isWordMode||isSentenceMode){
     typedSoFar+=inputChar;
-    const expected=currentTarget[typedSoFar.length-1];
     setBigChar(typedSoFar,'typed');
-    if(inputChar!==expected){
-      streak=0; totalAttempts++;
+    const forms=isProsignMode?PROSIGN_BY_ID[currentTarget].forms:[currentTarget];
+    if(!forms.some(f=>f.startsWith(typedSoFar))){
+      streak=0; totalAttempts++; showHint=false; clearHintHighlight();
       setBigChar('✗','wrong-ans');
-      setSubText('',`<span style="background:#1a0000;border:1px solid #aa2200;border-radius:6px;padding:4px 14px;color:#ff3a1a;letter-spacing:3px;font-size:1rem;text-shadow:0 0 8px #ff3a1a;">${currentTarget}</span>`);
+      setSubText('', markHtml('bad'));
       $('main').className='wrong';
-      const saved=currentTarget; typedSoFar=''; playing=true;
-      setTimeout(()=>playCode(isSentenceMode?sentenceMorse(saved):wordMorse(saved),()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }),700);
+      const savedCode=morseOf(currentTarget); typedSoFar=''; playing=true;
+      setTimeout(()=>playCode(savedCode,()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }),700);
     } else {
       setBigChar(typedSoFar,'correct-ans');
-      if(typedSoFar.length===currentTarget.length){
+      if(forms.includes(typedSoFar)){
         totalAttempts++;totalCorrect++;streak++;
         setBigChar('✓','correct-ans');
-        setSubText('',`<span style="background:#001a00;border:1px solid #00aa44;border-radius:6px;padding:4px 14px;color:#00ff66;letter-spacing:3px;font-size:1rem;text-shadow:0 0 8px #00ff66;">${currentTarget}</span>`);
-        $('main').className='correct'; checkUnlock(); setTimeout(nextItem,800);
+        setSubText('', markHtml('good'));
+        $('main').className='correct'; checkUnlock(); setTimeout(nextItem,isProsignMode?1300:800);
       }
     }
   } else {
@@ -458,12 +509,12 @@ function handleKey(key){
     if(inputChar===currentTarget){
       totalCorrect++;streak++;
       setBigChar('✓','correct-ans');
-      setSubText('',`<span style="background:#1a0f00;border:1px solid #8a5000;border-radius:6px;padding:4px 14px;color:#c8e000;letter-spacing:3px;font-size:1rem;text-shadow:0 0 8px #c8e000;">${currentTarget}&nbsp;&nbsp;${MORSE[currentTarget]||''}</span>`);
+      setSubText('', markHtml('good'));
       $('main').className='correct'; checkUnlock(); setTimeout(nextItem,800);
     } else {
-      streak=0;
+      streak=0; showHint=false; clearHintHighlight();
       setBigChar('✗','wrong-ans');
-      setSubText('',`<span style="background:#1f0a00;border:1px solid #8a2000;border-radius:6px;padding:4px 14px;color:#e84000;letter-spacing:3px;font-size:1rem;text-shadow:0 0 8px #e84000;">${currentTarget}&nbsp;&nbsp;${MORSE[currentTarget]||''}</span>`);
+      setSubText('', markHtml('bad'));
       $('main').className='wrong';
       setTimeout(()=>playCode(MORSE[currentTarget],()=>{ setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||''); $('main').className=''; }),600);
     }
@@ -476,7 +527,8 @@ function showToast(msg){ const el=$('unlock-msg'); el.textContent=msg; el.classL
 function updateStats(){
   $('s-streak').textContent=streak; $('s-correct').textContent=totalCorrect;
   $('s-acc').textContent=totalAttempts?Math.round(totalCorrect/totalAttempts*100)+'%':'—';
-  const c=getChars(); $('s-chars').textContent=c?c.length:isSentenceMode?SENTENCES.length:WORDS.length;
+  const c=getChars();
+  $('s-chars').textContent=c?c.length:currentSet==='sentence'?SENTENCES.length:currentSet==='prosigns'?PROSIGNS.length:currentSet==='common'?WORDS.length:'—';
   saveProgress();
 }
 function setWpm(v){
@@ -495,19 +547,30 @@ function resetProgress(){
 }
 function switchSet(s){
   stopAudio();
-  currentSet=s; isWordMode=s==='common'||s==='callsigns'; isSentenceMode=s==='sentence'; isExploreMode=s==='explore';
+  currentSet=s; isProsignMode=s==='prosigns'; isWordMode=s==='common'||s==='callsigns'||isProsignMode; isSentenceMode=s==='sentence'; isExploreMode=s==='explore';
   document.querySelectorAll('.set-btn').forEach(b=>b.classList.toggle('active',b.dataset.set===s));
   exploreBuffer=[]; clearTimeout(exploreTimer); explorePlayTime=0; typedSoFar='';
   $('main').className=''; showHint=false; hideHintTip(); clearHintHighlight(); updateStats();
   if(isExploreMode){ showLearn(); renderExplore(); } else { showQuiz(); started=true; nextItem(); }
 }
-function buildRef(){ const fill=(id,chars)=>{ const el=$(id); el.innerHTML=''; chars.forEach(c=>{ if(!MORSE[c]) return; const d=document.createElement('div'); d.className='ref-item'; d.innerHTML=`<span class="ref-char">${c}</span><span class="ref-code">${MORSE[c]}</span>`; el.appendChild(d); }); }; fill('ref-letters','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); fill('ref-numbers',ALL_NUMS); fill('ref-symbols',ALL_SYMS); }
+function buildRef(){
+  const fill=(id,chars)=>{ const el=$(id); el.innerHTML=''; chars.forEach(c=>{ if(!MORSE[c]) return; const d=document.createElement('div'); d.className='ref-item'; d.innerHTML=`<span class="ref-char">${c}</span><span class="ref-code">${MORSE[c]}</span>`; el.appendChild(d); }); };
+  fill('ref-letters','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); fill('ref-numbers',ALL_NUMS); fill('ref-symbols',ALL_SYMS);
+  const pel=$('ref-prosigns'); pel.innerHTML='';
+  PROSIGNS.forEach(p=>{
+    const d=document.createElement('div'); d.className='ref-item playable';
+    const name=p.forms.length>1?p.forms.join(' / '):p.id;
+    d.innerHTML=`<span class="ref-char">${name}</span><span class="ref-code">${p.code}</span><span class="ref-mean">${p.mean}</span>`;
+    d.addEventListener('click',()=>{ stopAudio(); playCode(p.code); });
+    pel.appendChild(d);
+  });
+}
 function toggleRef(){ const ov=$('ref-overlay'); ov.classList.toggle('open'); if(ov.classList.contains('open')) buildRef(); }
 
 $('ref-close').addEventListener('click',toggleRef);
 $('ref-overlay').addEventListener('click',e=>{ if(e.target===$('ref-overlay')) toggleRef(); });
 document.querySelectorAll('.key[data-char]').forEach(k=>{
-  k.addEventListener('mouseenter',()=>{ if(!isExploreMode) return; const ch=k.dataset.char,code=MORSE[ch]||MORSE[ch.toUpperCase()]||''; if(!code) return; $('hover-tip').textContent=ch+'  '+code; $('hover-tip').style.opacity='1'; });
+  k.addEventListener('mouseenter',()=>{ if(!isExploreMode) return; const ch=k.dataset.char,code=MORSE[ch]||MORSE[ch.toUpperCase()]||''; if(!code) return; $('hover-tip').innerHTML=hintHtml(ch,code); $('hover-tip').style.opacity='1'; });
   k.addEventListener('mouseleave',()=>{ $('hover-tip').style.opacity='0'; });
 });
 document.addEventListener('keydown',e=>{
@@ -526,7 +589,8 @@ window.setWpm=setWpm; window.setFarnsworth=setFarnsworth; window.resetProgress=r
 // Init
 setWpm(wpm); setFarnsworth(fwpm);
 document.querySelectorAll('.set-btn').forEach(b=>b.classList.toggle('active',b.dataset.set===currentSet));
-isWordMode=currentSet==='common'||currentSet==='callsigns';
+isProsignMode=currentSet==='prosigns';
+isWordMode=currentSet==='common'||currentSet==='callsigns'||isProsignMode;
 isSentenceMode=currentSet==='sentence'; isExploreMode=currentSet==='explore';
 if(isExploreMode){ showLearn(); renderExplore(); } else { showQuiz(); nextItem(); }
 updateStats();

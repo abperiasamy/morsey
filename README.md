@@ -8,7 +8,7 @@ A single-file, zero-dependency web app for learning to copy Morse code (CW) by e
 
 - **Learn mode** — tap any key to instantly hear its CW code and see the dits & dahs, so you can explore the alphabet at your own pace.
 - **Progressive drills** — letters (Koch order), numbers, symbols, and a mixed set. New characters unlock automatically as your streak grows.
-- **Ham-radio practice** — random callsigns, common words & Q-codes, and full QSO phrases (`CQ CQ DE W3AB`, `UR RST IS 599`, …).
+- **Ham-radio practice** — random callsigns, common words & Q-codes, prosigns sent as one character, and full QSO phrases (`CQ CQ DE W3AB`, `UR RST IS 599`, …).
 - **Realistic audio** — 600 Hz sine tone generated with the Web Audio API, with proper dit/dah/character timing.
 - **Adjustable speed** — 5–35 WPM character speed, plus Farnsworth (QRS) spacing to slow the gaps while keeping characters crisp.
 - **On-screen + physical keyboard** — type your answer, use `Hint` to reveal the pattern, or `Replay` to hear it again.
@@ -33,10 +33,11 @@ python3 -m http.server
 | **Learn** | Tap keys to hear codes; no scoring |
 | **ABC** | Letters, Koch teaching order |
 | **123** | Numbers |
-| **Sym** | Punctuation & prosigns |
+| **Sym** | Punctuation |
 | **Mix** | Letters + numbers combined |
-| **Calls** | Randomly generated callsigns |
-| **QCodes** | Common CW words & Q-codes |
+| **Callsign** | Randomly generated callsigns |
+| **QCode** | Common CW words & Q-codes |
+| **Prosign** | Procedural signals, each sent as one fused character |
 | **QSO** | Full on-air phrases |
 
 ### Keyboard shortcuts
