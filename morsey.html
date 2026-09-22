@@ -1,6 +1,6 @@
 <!--
   Morsey — CW Morse Trainer
-  Version 1.2
+  Version 1.3
   Copyright (C) 2026 Anand Babu Periasamy (@abperiasamy on X)
 
   This program is free software: you can redistribute it and/or modify
@@ -295,7 +295,8 @@ const MORSE = {
 const KOCH     = ['K','M','R','S','U','A','P','T','L','O','W','I','N','J','E','F','X','B','D','C','Y','H','G','Z','Q','V'].filter(c=>MORSE[c]);
 const ALL_NUMS = ['0','1','2','3','4','5','6','7','8','9'];
 const ALL_SYMS = ['.', ',', '?', '/', '=', '+', '-', '(', ')', '@', '!', ':', "'"];
-const WORDS    = ['THE','AND','FOR','ARE','BUT','NOT','YOU','ALL','CAN','WAS','ONE','OUR','OUT','DAY','GET','HAS','HOW','NEW','NOW','SEE','TWO','WAY','WHO','CQ','DE','TNX','TU','UR','QSL','QRN','QRM','QRZ','QTH','QSO','RST','ANT','RIG','AGN','WX','FB','CPY','PSE','SRI','CUL','ES','TEST','CALL','OVER','BACK','SEND','COPY','GOOD','BAND','FREQ','NAME'];
+const WORDS    = ['QRL','QRM','QRN','QRO','QRP','QRQ','QRS','QRT','QRU','QRV','QRX','QRZ','QSB','QSL','QSO','QSY','QTH','QTR','CQ','DE','ES','FER','TU','TNX','UR','RST','AGN','PSE','CUL','FB','WX','RIG','ANT','DX','GL','HI','OM','YL','73','88','PWR'];
+const SYMBOL_NOTE = {'=':'BT · break','+':'AR · end of message','(':'KN · go only'};
 const SENTENCES= ['CQ CQ DE W3AB','TNX FER QSO ES 73','UR RST IS 599','MY NAME IS BOB','QTH IS NEW YORK','ANT IS A DIPOLE','RIG IS AN IC7300','WX IS FINE TODAY','PSE QSL VIA BURO','QSL TU ES CUL','GOOD DX ES 73','PWR IS 100W','FREQ IS 14025 KHZ','HPE CUAGN SRI QRM','TEST DE KD4XZ KD4XZ','QRN IS BAD TODAY','FB ON UR SIGNAL','CPY UR NAME AGN PSE','QRM FROM NEARBY STN','ES TNX FER FB CPY'];
 // Procedural signals. `code` is the fused pattern (no inter-letter gap).
 // `forms` are accepted answers when two letter-pairs share one pattern.
@@ -316,26 +317,64 @@ const PROSIGNS = [
 const PROSIGN_BY_ID = Object.fromEntries(PROSIGNS.map(p=>[p.id,p]));
 const SETS     = ['explore','letters','numbers','symbols','mixed','callsigns','common','prosigns','sentence'];
 const HIGHLIGHT_SETS = new Set(['letters','numbers','symbols','mixed']);
-const PROMPTS  = { letters:'guess the letter', numbers:'guess the number', symbols:'guess the symbol', mixed:'guess the character', callsigns:'guess the callsign', common:'guess the Q-code', prosigns:'guess the prosign', sentence:'guess the QSO phrase' };
+const PROMPTS  = { letters:'guess the letter', numbers:'guess the number', symbols:'guess the symbol', mixed:'guess the character', callsigns:'guess the callsign', common:'guess the code', prosigns:'guess the prosign', sentence:'guess the QSO phrase' };
 
 let ctx=null;
 function getCtx(){ if(!ctx) ctx=new(window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; }
 
 const SAVE_KEY='morsey-progress';
-function saveProgress(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify({wpm,fwpm,totalAttempts,totalCorrect,streak,unlocked,currentSet})); }catch(e){} }
+function blankStats(){ return Object.fromEntries(SETS.map(s=>[s,{attempts:0,correct:0,streak:0}])); }
+function curStats(){ return stats[currentSet]||(stats[currentSet]={attempts:0,correct:0,streak:0}); }
+function adoptAll(d){
+  epoch=d.epoch||0; rev=d.rev||0;
+  wpm=d.wpm||20; fwpm=d.fwpm??12;
+  unlocked={letters:d.unlocked?.letters??4, numbers:d.unlocked?.numbers??4, mixed:d.unlocked?.mixed??6};
+  currentSet=SETS.includes(d.currentSet)?d.currentSet:'explore';
+  stats=blankStats();
+  if(d.stats){
+    for(const s of SETS){ const row=d.stats[s]; if(row) stats[s]={attempts:row.attempts||0,correct:row.correct||0,streak:row.streak||0}; }
+  } else if(d.totalAttempts){
+    const s=SETS.includes(currentSet)?currentSet:'letters';
+    stats[s]={attempts:d.totalAttempts||0,correct:d.totalCorrect||0,streak:d.streak||0};
+  }
+}
+function mergeForward(prev){
+  if(prev.unlocked){
+    unlocked.letters=Math.max(unlocked.letters||0, prev.unlocked.letters||0);
+    unlocked.numbers=Math.max(unlocked.numbers||0, prev.unlocked.numbers||0);
+    unlocked.mixed=Math.max(unlocked.mixed||0, prev.unlocked.mixed||0);
+  }
+  if(!prev.stats) return;
+  for(const s of SETS){
+    const a=stats[s], b=prev.stats[s]; if(!b) continue;
+    const bb={attempts:b.attempts||0, correct:b.correct||0, streak:b.streak||0};
+    if(!a||bb.attempts>a.attempts||(bb.attempts===a.attempts&&bb.streak>a.streak)) stats[s]=bb;
+  }
+}
+function saveProgress(){
+  if(applyingRemote) return;
+  try{
+    const prev=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(prev&&(prev.epoch||0)>epoch) adoptAll(prev);
+    else if(prev&&(prev.epoch||0)===epoch) mergeForward(prev);
+    rev=Math.max(rev, prev?.rev||0)+1;
+    localStorage.setItem(SAVE_KEY, JSON.stringify({epoch,rev,wpm,fwpm,stats,unlocked,currentSet}));
+    persistOk=true;
+  }catch(e){
+    if(persistOk){ persistOk=false; showToast('This browser is not saving progress'); }
+  }
+}
 function loadProgress(){
   try{
     const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(!d) return;
-    wpm=d.wpm||20; fwpm=d.fwpm??12;
-    totalAttempts=d.totalAttempts||0; totalCorrect=d.totalCorrect||0; streak=d.streak||0;
-    unlocked=d.unlocked||{letters:4,numbers:4,mixed:6};
-    currentSet=d.currentSet||'explore';
+    adoptAll(d);
   }catch(e){}
 }
 
 let wpm=20, fwpm=12, started=true, currentSet='explore', currentTarget='', typedSoFar='';
-let totalAttempts=0, totalCorrect=0, streak=0;
+let stats=blankStats();
 let unlocked={letters:4, numbers:4, mixed:6};
+let epoch=0, rev=0, applyingRemote=false, persistOk=true;
 let showHint=false, playing=false, isWordMode=false, isProsignMode=false, isSentenceMode=false, isExploreMode=true;
 let exploreBuffer=[], exploreTimer=null, explorePlayTime=0, audioNodes=[];
 loadProgress();
@@ -377,10 +416,32 @@ function timingOf(text){
 }
 function targetParts(){
   if(isProsignMode){ const p=PROSIGN_BY_ID[currentTarget]; return {sign:p.forms.length>1?p.forms.join('/'):p.id, code:p.code, mean:p.mean}; }
-  return {sign:currentTarget, code:getMorse(), mean:''};
+  const note=currentSet==='symbols'?SYMBOL_NOTE[currentTarget]:'';
+  return {sign:currentTarget, code:getMorse(), mean:note||''};
+}
+function pickDifferent(list){
+  if(!list||!list.length) return currentTarget;
+  if(list.length===1) return list[0];
+  let next;
+  do { next=list[Math.floor(Math.random()*list.length)]; } while(next===currentTarget);
+  return next;
+}
+function randCall(){
+  const letters=KOCH.slice(0, Math.max(1, unlocked.letters||1));
+  const pick=()=>letters[Math.floor(Math.random()*letters.length)];
+  const preLen=1+Math.floor(Math.random()*2);
+  let pre=''; for(let i=0;i<preLen;i++) pre+=pick();
+  const d=ALL_NUMS[Math.floor(Math.random()*ALL_NUMS.length)];
+  const sufLen=1+Math.floor(Math.random()*(preLen===1?3:2));
+  let suf=''; for(let i=0;i<sufLen;i++) suf+=pick();
+  return pre+d+suf;
+}
+function pickCall(){
+  let next=randCall();
+  for(let i=0;i<8 && next===currentTarget;i++) next=randCall();
+  return next;
 }
 function markHtml(kind){ const {sign,code,mean}=targetParts(); return `<span class="mark ${kind}">${hintHtml(sign,code,mean)}</span>`; }
-function randCall(){ const pre=['W','K','N','AA','AB','KA','KB','WA','WB'][Math.floor(Math.random()*9)]; const d=String(Math.floor(Math.random()*10)); let s=''; for(let i=0;i<2+Math.floor(Math.random()*2);i++) s+=KOCH[Math.floor(Math.random()*KOCH.length)]; return pre+d+s; }
 function dotLen(){ return 1.2/wpm; }
 function farnsworthExtra(){
   if(!fwpm||fwpm>=wpm) return 0;
@@ -475,11 +536,11 @@ function setSubText(txt,html){ const el=$('sub-text'); if(html) el.innerHTML=htm
 function nextItem(){
   cancelUi(); typedSoFar=''; showHint=false; hideHintTip();
   $('main').className=''; $('feedback').textContent=''; $('feedback').className=''; clearHintHighlight();
-  if(currentSet==='callsigns')     currentTarget=randCall();
-  else if(currentSet==='common')   currentTarget=WORDS[Math.floor(Math.random()*WORDS.length)];
-  else if(currentSet==='prosigns') currentTarget=PROSIGNS[Math.floor(Math.random()*PROSIGNS.length)].id;
-  else if(currentSet==='sentence') currentTarget=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
-  else { const c=getChars(); currentTarget=c[Math.floor(Math.random()*c.length)]; }
+  if(currentSet==='callsigns')     currentTarget=pickCall();
+  else if(currentSet==='common')   currentTarget=pickDifferent(WORDS);
+  else if(currentSet==='prosigns') currentTarget=pickDifferent(PROSIGNS.map(p=>p.id));
+  else if(currentSet==='sentence') currentTarget=pickDifferent(SENTENCES);
+  else currentTarget=pickDifferent(getChars());
   setBigChar('?','prompt'); setSubText(PROMPTS[currentSet]||'');
   updateStats(); playTiming(timingOf(currentTarget));
 }
@@ -509,13 +570,14 @@ function handleKey(key){
   const inputChar=key===' '?' ':(MORSE[key.toUpperCase()]?key.toUpperCase():MORSE[key]?key:null);
   if(!inputChar) return;
   if(inputChar!==' ') flashKey(inputChar);
+  const st=curStats();
 
   if(isWordMode||isSentenceMode){
     typedSoFar+=inputChar;
     setBigChar(typedSoFar,'typed');
     const forms=isProsignMode?PROSIGN_BY_ID[currentTarget].forms:[currentTarget];
     if(!forms.some(f=>f.startsWith(typedSoFar))){
-      streak=0; totalAttempts++; showHint=false; clearHintHighlight();
+      st.streak=0; st.attempts++; showHint=false; clearHintHighlight();
       setBigChar('✗','wrong-ans');
       setSubText('', markHtml('bad'));
       $('main').className='wrong';
@@ -524,21 +586,21 @@ function handleKey(key){
     } else {
       setBigChar(typedSoFar,'correct-ans');
       if(forms.includes(typedSoFar)){
-        totalAttempts++;totalCorrect++;streak++;
+        st.attempts++; st.correct++; st.streak++;
         setBigChar('✓','correct-ans');
         setSubText('', markHtml('good'));
         $('main').className='correct'; checkUnlock(); armUi(isProsignMode?1300:800, nextItem);
       }
     }
   } else {
-    totalAttempts++;
+    st.attempts++;
     if(inputChar===currentTarget){
-      totalCorrect++;streak++;
+      st.correct++; st.streak++;
       setBigChar('✓','correct-ans');
       setSubText('', markHtml('good'));
       $('main').className='correct'; checkUnlock(); armUi(800, nextItem);
     } else {
-      streak=0; showHint=false; clearHintHighlight();
+      st.streak=0; showHint=false; clearHintHighlight();
       setBigChar('✗','wrong-ans');
       setSubText('', markHtml('bad'));
       $('main').className='wrong';
@@ -549,14 +611,15 @@ function handleKey(key){
   updateStats();
 }
 
-function checkUnlock(){ if(isWordMode||isSentenceMode||currentSet==='symbols'||streak%10!==0||streak===0) return; const max=currentSet==='letters'?KOCH.length:currentSet==='numbers'?ALL_NUMS.length:KOCH.length+ALL_NUMS.length; if((unlocked[currentSet]||0)<max){ unlocked[currentSet]++; const c=getChars(),n=c[c.length-1]; showToast('Unlocked: '+n+'  '+MORSE[n]); } }
+function checkUnlock(){ if(currentSet!=='letters'&&currentSet!=='numbers'&&currentSet!=='mixed') return; const streak=curStats().streak; if(streak===0||streak%10!==0) return; const max=currentSet==='letters'?KOCH.length:currentSet==='numbers'?ALL_NUMS.length:KOCH.length+ALL_NUMS.length; if((unlocked[currentSet]||0)<max){ unlocked[currentSet]++; const c=getChars(),n=c[c.length-1]; showToast('Unlocked: '+n+'  '+MORSE[n]); } }
 function showToast(msg){ const el=$('unlock-msg'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2500); }
 function updateStats(){
-  $('s-streak').textContent=streak; $('s-correct').textContent=totalCorrect;
-  $('s-acc').textContent=totalAttempts?Math.round(totalCorrect/totalAttempts*100)+'%':'—';
+  saveProgress();
+  const st=curStats();
+  $('s-streak').textContent=st.streak; $('s-correct').textContent=st.correct;
+  $('s-acc').textContent=st.attempts?Math.round(st.correct/st.attempts*100)+'%':'—';
   const c=getChars();
   $('s-chars').textContent=c?c.length:currentSet==='sentence'?SENTENCES.length:currentSet==='prosigns'?PROSIGNS.length:currentSet==='common'?WORDS.length:'—';
-  saveProgress();
 }
 function setWpm(v){
   wpm=v;
@@ -567,10 +630,24 @@ function setWpm(v){
 function setFarnsworth(v){ fwpm=v; document.querySelectorAll('.qrs-btn').forEach(b=>b.classList.toggle('selected',(parseInt(b.textContent)||0)===v)); saveProgress(); }
 function resetProgress(){
   if(!confirm('Reset all progress?')) return;
-  localStorage.removeItem(SAVE_KEY);
-  wpm=20; fwpm=12; totalAttempts=0; totalCorrect=0; streak=0; unlocked={letters:4,numbers:4,mixed:6};
+  epoch++;
+  wpm=20; fwpm=12; stats=blankStats(); unlocked={letters:4,numbers:4,mixed:6};
   setWpm(20); setFarnsworth(12); updateStats(); switchSet('explore');
   showToast('Progress reset');
+}
+function onStorage(e){
+  if(e.key!==SAVE_KEY||!e.newValue) return;
+  let d; try{ d=JSON.parse(e.newValue); }catch(err){ return; }
+  if((d.epoch||0)<epoch) return;
+  if((d.epoch||0)===epoch&&(d.rev||0)<=rev) return;
+  const prevSet=currentSet;
+  adoptAll(d);
+  applyingRemote=true;
+  try{
+    setWpm(wpm); setFarnsworth(fwpm);
+    if(currentSet!==prevSet) switchSet(currentSet);
+    else updateStats();
+  }finally{ applyingRemote=false; }
 }
 function switchSet(s){
   stopAudio(); cancelUi();
@@ -581,8 +658,8 @@ function switchSet(s){
   if(isExploreMode){ showLearn(); renderExplore(); } else { showQuiz(); started=true; nextItem(); }
 }
 function buildRef(){
-  const fill=(id,chars)=>{ const el=$(id); el.innerHTML=''; chars.forEach(c=>{ if(!MORSE[c]) return; const d=document.createElement('div'); d.className='ref-item'; d.innerHTML=`<span class="ref-char">${c}</span><span class="ref-code">${MORSE[c]}</span>`; el.appendChild(d); }); };
-  fill('ref-letters','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); fill('ref-numbers',ALL_NUMS); fill('ref-symbols',ALL_SYMS);
+  const fill=(id,chars,note)=>{ const el=$(id); el.innerHTML=''; chars.forEach(c=>{ if(!MORSE[c]) return; const d=document.createElement('div'); d.className='ref-item'; const mean=note&&note[c]?`<span class="ref-mean">${note[c]}</span>`:''; d.innerHTML=`<span class="ref-char">${c}</span><span class="ref-code">${MORSE[c]}</span>${mean}`; el.appendChild(d); }); };
+  fill('ref-letters','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); fill('ref-numbers',ALL_NUMS); fill('ref-symbols',ALL_SYMS,SYMBOL_NOTE);
   const pel=$('ref-prosigns'); pel.innerHTML='';
   PROSIGNS.forEach(p=>{
     const d=document.createElement('div'); d.className='ref-item playable';
@@ -600,6 +677,8 @@ document.querySelectorAll('.key[data-char]').forEach(k=>{
   k.addEventListener('mouseenter',()=>{ if(!isExploreMode) return; const ch=k.dataset.char,code=MORSE[ch]||MORSE[ch.toUpperCase()]||''; if(!code) return; $('hover-tip').innerHTML=hintHtml(ch,code); $('hover-tip').style.opacity='1'; });
   k.addEventListener('mouseleave',()=>{ $('hover-tip').style.opacity='0'; });
 });
+window.addEventListener('storage', onStorage);
+window.addEventListener('pagehide', ()=>{ if(!applyingRemote) saveProgress(); });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if($('ref-overlay').classList.contains('open')) toggleRef(); return; }
   if(e.key===' '){ e.preventDefault(); if(isExploreMode||isSentenceMode) handleKey(' '); else replayItem(); return; }
