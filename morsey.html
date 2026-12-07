@@ -1,6 +1,6 @@
 <!--
   Morsey — CW Morse Trainer
-  Version 1.3
+  Version 1.7
   Copyright (C) 2026 Anand Babu Periasamy (@abperiasamy on X)
 
   This program is free software: you can redistribute it and/or modify
@@ -94,7 +94,20 @@
   .wpm-btn.selected { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
   .qrs-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #555; padding: 0.5rem 0; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; }
   .qrs-btn.selected { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
-  .qrs-btn.disabled { opacity: 0.3; pointer-events: none; }
+  .qrs-btn.disabled, .wpm-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+  #send-group { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+  #send-live { font-size: 1.15rem; color: #cc8800; letter-spacing: 4px; min-height: 1.4rem; text-align: center; text-shadow: 0 0 6px #cc8800; font-family: 'Courier New', monospace; }
+  #send-note { font-size: 0.85rem; color: #4a6a9c; letter-spacing: 1px; text-align: center; min-height: 1.3rem; max-width: 100%; padding: 0 8px; }
+  #send-note.ok { color: #00ff66; text-shadow: 0 0 8px #00ff66; }
+  #send-note.err { color: #ff3a1a; text-shadow: 0 0 8px #ff3a1a; }
+  #send-note.hint { color: #ffb020; letter-spacing: 4px; text-shadow: 0 0 6px #cc8800; }
+  #send-note.tape { color: #00cc44; letter-spacing: 2px; font-size: 1rem; text-shadow: 0 0 6px #00cc44; white-space: pre-wrap; }
+
+  #keyer { display: none; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  #keyer-help { font-size: 0.72rem; color: #8eb4dc; letter-spacing: 0.2px; text-align: center; line-height: 1.35; }
+  #keyer-opts { display: flex; gap: 5px; flex-wrap: wrap; }
+  #keyer-opts .wpm-btn { flex: 1 1 4.2rem; padding: 0.45rem 4px; }
 
   #ref-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
   #ref-overlay.open { display: flex; }
@@ -113,7 +126,7 @@
   .ref-item.playable { cursor: pointer; }
   .ref-item.playable:hover { border-color: #3a5a9c; }
 
-  #unlock-msg { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1a2a4a; border: 2px solid #3a5a9c; color: #a0b4e0; padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; z-index: 100; }
+  #unlock-msg { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1a2a4a; border: 2px solid #3a5a9c; color: #a0b4e0; padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: normal; text-align: center; max-width: 92vw; z-index: 100; }
   #unlock-msg.show { opacity: 1; }
 
   @media (min-width: 481px) and (max-width: 768px) {
@@ -126,20 +139,41 @@
     html { font-size: 15px; }
     #app { padding: 6px; gap: 4px; }
     #sets { flex-wrap: wrap; gap: 4px; }
-    .set-btn { flex: 1 1 calc(25% - 4px); min-width: 0; padding: 0.45rem 2px; font-size: 0.68rem; }
+    .set-btn { flex: 1 1 calc(20% - 4px); min-width: 0; padding: 0.45rem 2px; font-size: 0.68rem; }
     .stat-val { font-size: 1.1rem; }
     .stat-label { font-size: 0.52rem; }
     #stats { padding: 7px 4px; }
     .key { height: 2.6rem; font-size: 0.85rem; border-radius: 8px; }
     .key.wide { font-size: 0.7rem; }
     .wpm-btn, .qrs-btn { padding: 0.45rem 0; font-size: 0.72rem; }
+    #keyer-help { font-size: 0.55rem; }
     .wpm-label { font-size: 0.68rem; }
     #wpm-rows { gap: 4px; }
     .wpm-row { gap: 4px; flex-wrap: wrap; }
   }
+  @media (max-width: 900px) {
+    #sets { flex-wrap: wrap; }
+    .set-btn { flex: 1 1 calc(20% - 5px); }
+  }
+  @media (max-height: 520px) {
+    #app { padding: 4px; gap: 3px; }
+    #stats { padding: 4px 6px; }
+    .stat-val { font-size: 1rem; }
+    .big-char { font-size: clamp(32px, 12vh, 64px); }
+    #keyer { gap: 3px; }
+    #keyer-help { font-size: 0.58rem; line-height: 1.25; }
+    #send-group { gap: 2px; }
+    #send-live, #send-note { min-height: 1rem; }
+    .key { height: 2.15rem; }
+    .wpm-btn, .qrs-btn, #keyer-opts .wpm-btn { padding: 0.28rem 2px; }
+  }
+  @media (max-height: 520px) and (min-width: 700px) {
+    #sets { flex-wrap: nowrap; }
+    .set-btn { flex: 1 1 0; font-size: 0.66rem; padding: 0.32rem 1px; }
+  }
   @media (max-width: 360px) {
     html { font-size: 13px; }
-    .set-btn { flex: 1 1 calc(25% - 3px); font-size: 0.62rem; }
+    .set-btn { flex: 1 1 calc(20% - 3px); font-size: 0.62rem; }
     .key { height: 2.4rem; font-size: 0.8rem; }
     #keyboard { gap: 4px; }
     .kb-row { gap: 4px; }
@@ -178,6 +212,7 @@
     <button class="set-btn"        data-set="common"    onclick="switchSet('common')">QCode</button>
     <button class="set-btn"        data-set="prosigns"  onclick="switchSet('prosigns')">Prosign</button>
     <button class="set-btn"        data-set="sentence"  onclick="switchSet('sentence')">QSO</button>
+    <button class="set-btn"        data-set="send"      onclick="switchSet('send')">Send</button>
   </div>
 
   <div id="main">
@@ -189,6 +224,11 @@
         <div id="big-char" class="big-char prompt" onclick="handleHint()">?</div>
         <div id="sub-text"></div>
         <div id="feedback"></div>
+      </div>
+      <div id="send-group">
+        <div id="send-target" class="big-char prompt" onclick="hintSend()">K</div>
+        <div id="send-live"></div>
+        <div id="send-note">send the letter</div>
       </div>
     </div>
     <div id="hover-tip"></div>
@@ -260,6 +300,21 @@
     </div>
   </div>
 
+  <div id="keyer">
+    <div id="keyer-help"></div>
+    <div id="keyer-opts">
+      <button class="wpm-btn selected" id="opt-paddle" onclick="setKeyType('paddle')">Paddle</button>
+      <button class="wpm-btn" id="opt-straight" onclick="setKeyType('straight')">Straight</button>
+      <button class="wpm-btn" id="opt-iambic-a" title="Iambic A, Yaesu ELEKEY-A" onclick="setIambic(false)">A</button>
+      <button class="wpm-btn selected" id="opt-iambic-b" title="Iambic B, Yaesu ELEKEY-B" onclick="setIambic(true)">B</button>
+      <button class="wpm-btn" id="opt-swap" title="Swap dit and dah" onclick="toggleSwap()">Swap</button>
+      <button class="wpm-btn selected" id="opt-drill" onclick="setSendFree(false)">Drill</button>
+      <button class="wpm-btn" id="opt-free" onclick="setSendFree(true)">Free</button>
+      <button class="wpm-btn" onclick="hintSend()">Hint</button>
+      <button class="wpm-btn" onclick="toggleRef()">Ref</button>
+    </div>
+  </div>
+
   <div id="wpm-rows">
     <div class="wpm-row">
       <span class="wpm-label">WPM</span>
@@ -315,7 +370,13 @@ const PROSIGNS = [
   { id:'SOS', forms:['SOS'],     code:'...---...', mean:'distress' },
 ];
 const PROSIGN_BY_ID = Object.fromEntries(PROSIGNS.map(p=>[p.id,p]));
-const SETS     = ['explore','letters','numbers','symbols','mixed','callsigns','common','prosigns','sentence'];
+const SETS     = ['explore','letters','numbers','symbols','mixed','callsigns','common','prosigns','sentence','send'];
+const MORSE_REV = {};
+(function(){
+  const prefer = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  for (const ch of prefer) if (MORSE[ch]) MORSE_REV[MORSE[ch]] = ch;
+  for (const ch of Object.keys(MORSE)) if (!MORSE_REV[MORSE[ch]]) MORSE_REV[MORSE[ch]] = ch;
+})();
 const HIGHLIGHT_SETS = new Set(['letters','numbers','symbols','mixed']);
 const PROMPTS  = { letters:'guess the letter', numbers:'guess the number', symbols:'guess the symbol', mixed:'guess the character', callsigns:'guess the callsign', common:'guess the code', prosigns:'guess the prosign', sentence:'guess the QSO phrase' };
 
@@ -330,6 +391,10 @@ function adoptAll(d){
   wpm=d.wpm||20; fwpm=d.fwpm??12;
   unlocked={letters:d.unlocked?.letters??4, numbers:d.unlocked?.numbers??4, mixed:d.unlocked?.mixed??6};
   currentSet=SETS.includes(d.currentSet)?d.currentSet:'explore';
+  if(d.keyType==='straight'||d.keyType==='paddle') keyType=d.keyType;
+  if('keySwap' in d) keySwap=!!d.keySwap;
+  if(d.iambic==='A'||d.iambic==='B') iambicB=d.iambic==='B';
+  if('sendFree' in d) sendFree=!!d.sendFree;
   stats=blankStats();
   if(d.stats){
     for(const s of SETS){ const row=d.stats[s]; if(row) stats[s]={attempts:row.attempts||0,correct:row.correct||0,streak:row.streak||0}; }
@@ -358,7 +423,7 @@ function saveProgress(){
     if(prev&&(prev.epoch||0)>epoch) adoptAll(prev);
     else if(prev&&(prev.epoch||0)===epoch) mergeForward(prev);
     rev=Math.max(rev, prev?.rev||0)+1;
-    localStorage.setItem(SAVE_KEY, JSON.stringify({epoch,rev,wpm,fwpm,stats,unlocked,currentSet}));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({epoch,rev,wpm,fwpm,stats,unlocked,currentSet,keyType,keySwap,iambic:iambicB?'B':'A',sendFree}));
     persistOk=true;
   }catch(e){
     if(persistOk){ persistOk=false; showToast('This browser is not saving progress'); }
@@ -372,6 +437,7 @@ function loadProgress(){
 }
 
 let wpm=20, fwpm=12, started=true, currentSet='explore', currentTarget='', typedSoFar='';
+let keyType='paddle', keySwap=false, iambicB=true, sendFree=false;
 let stats=blankStats();
 let unlocked={letters:4, numbers:4, mixed:6};
 let epoch=0, rev=0, applyingRemote=false, persistOk=true;
@@ -381,7 +447,7 @@ loadProgress();
 
 const $=id=>document.getElementById(id);
 
-function getChars(){ const n=unlocked[currentSet]||0; if(currentSet==='letters') return KOCH.slice(0,n); if(currentSet==='numbers') return ALL_NUMS.slice(0,n); if(currentSet==='mixed') return [...KOCH.slice(0,Math.ceil(n*.6)),...ALL_NUMS.slice(0,Math.floor(n*.4))]; if(currentSet==='symbols') return ALL_SYMS; return null; }
+function getChars(){ if(currentSet==='send') return KOCH.slice(0, Math.max(1, unlocked.letters||1)); const n=unlocked[currentSet]||0; if(currentSet==='letters') return KOCH.slice(0,n); if(currentSet==='numbers') return ALL_NUMS.slice(0,n); if(currentSet==='mixed') return [...KOCH.slice(0,Math.ceil(n*.6)),...ALL_NUMS.slice(0,Math.floor(n*.4))]; if(currentSet==='symbols') return ALL_SYMS; return null; }
 function wordMorse(w){ return [...w].map(c=>MORSE[c]||'').filter(Boolean).join(' '); }
 function sentenceMorse(s){ return s.split(' ').map(wordMorse).filter(Boolean).join('   '); }
 function morseOf(text){
@@ -491,7 +557,7 @@ function renderExplore(){
   const MAX=18; const visible=exploreBuffer.slice(-MAX);
   if(visible.length===0){
     const msg=document.createElement('div');
-    msg.textContent='tap any key to hear its CW code';
+    msg.textContent='tap a key, or send with the paddle';
     msg.style.cssText='font-size:0.85rem;color:#c07800;letter-spacing:2px;text-align:center;text-shadow:0 0 6px #c07800;font-family:"Courier New",monospace;';
     el.appendChild(msg); return;
   }
@@ -528,8 +594,9 @@ function showHintTip(){
 }
 function hideHintTip(){ $('hover-tip').style.opacity='0'; clearHintHighlight(); if(!isExploreMode) setSubText(PROMPTS[currentSet]||''); }
 
-function showLearn(){ $('learn-display').style.display='flex'; $('quiz-group').style.display='none'; hideHintTip(); }
-function showQuiz(){ $('learn-display').style.display='none'; $('quiz-group').style.display='flex'; }
+function showLearn(){ $('learn-display').style.display='flex'; $('quiz-group').style.display='none'; $('send-group').style.display='none'; $('keyboard').style.display=''; $('keyer').style.display='none'; hideHintTip(); }
+function showQuiz(){ $('learn-display').style.display='none'; $('quiz-group').style.display='flex'; $('send-group').style.display='none'; $('keyboard').style.display=''; $('keyer').style.display='none'; }
+function showSend(){ $('learn-display').style.display='none'; $('quiz-group').style.display='none'; $('send-group').style.display='flex'; $('keyboard').style.display='none'; $('keyer').style.display='flex'; hideHintTip(); }
 function setBigChar(ch,cls){ const el=$('big-char'); el.textContent=ch; el.className='big-char '+cls; }
 function setSubText(txt,html){ const el=$('sub-text'); if(html) el.innerHTML=html; else el.textContent=txt; }
 
@@ -545,11 +612,12 @@ function nextItem(){
   updateStats(); playTiming(timingOf(currentTarget));
 }
 
-function replayItem(){ if(isExploreMode||!started||playing) return; playTiming(timingOf(currentTarget)); }
-function handleHint(){ if(isExploreMode) return; showHint=!showHint; if(showHint) showHintTip(); else hideHintTip(); }
+function replayItem(){ if(currentSet==='send'){ replaySend(); return; } if(isExploreMode||!started||playing) return; playTiming(timingOf(currentTarget)); }
+function handleHint(){ if(isExploreMode||currentSet==='send') return; showHint=!showHint; if(showHint) showHintTip(); else hideHintTip(); }
 function flashKey(ch){ document.querySelectorAll(`.key[data-char="${CSS.escape(ch)}"]`).forEach(k=>{ k.classList.add('pressed'); setTimeout(()=>k.classList.remove('pressed'),150); }); }
 
-function handleKey(key){
+function handleKey(key, fromKeyer){
+  if(currentSet==='send') return;
   if(isExploreMode){
     const upper=key.toUpperCase();
     const ch=key===' '?' ':(MORSE[upper]?upper:MORSE[key]?key:null);
@@ -560,9 +628,9 @@ function handleKey(key){
     if(ch===' '&&last===' ') return;
     if(exploreBuffer.length>=40) exploreBuffer.shift();
     exploreBuffer.push(ch);
-    if(ch===' ') exploreScheduleSpace(); else exploreScheduleChar(ch);
+    if(!fromKeyer){ if(ch===' ') exploreScheduleSpace(); else exploreScheduleChar(ch); }
     renderExplore();
-    exploreTimer=setTimeout(()=>{ if(exploreBuffer[exploreBuffer.length-1]!==' '){ exploreBuffer.push(' '); exploreScheduleSpace(); renderExplore(); } explorePlayTime=0; },1200);
+    if(!fromKeyer) exploreTimer=setTimeout(()=>{ if(exploreBuffer[exploreBuffer.length-1]!==' '){ exploreBuffer.push(' '); exploreScheduleSpace(); renderExplore(); } explorePlayTime=0; },1200);
     return;
   }
   if(key===' '){ if(!isSentenceMode) return; }
@@ -640,22 +708,25 @@ function onStorage(e){
   let d; try{ d=JSON.parse(e.newValue); }catch(err){ return; }
   if((d.epoch||0)<epoch) return;
   if((d.epoch||0)===epoch&&(d.rev||0)<=rev) return;
-  const prevSet=currentSet;
+  const prevSet=currentSet, prevFree=sendFree, prevType=keyType;
   adoptAll(d);
   applyingRemote=true;
   try{
-    setWpm(wpm); setFarnsworth(fwpm);
+    setWpm(wpm); setFarnsworth(fwpm); syncKeyerChrome();
     if(currentSet!==prevSet) switchSet(currentSet);
+    else if(currentSet==='send'&&(sendFree!==prevFree||keyType!==prevType)) startSendSession();
     else updateStats();
   }finally{ applyingRemote=false; }
 }
 function switchSet(s){
-  stopAudio(); cancelUi();
+  stopAudio(); cancelUi(); releaseSend();
   currentSet=s; isProsignMode=s==='prosigns'; isWordMode=s==='common'||s==='callsigns'||isProsignMode; isSentenceMode=s==='sentence'; isExploreMode=s==='explore';
   document.querySelectorAll('.set-btn').forEach(b=>b.classList.toggle('active',b.dataset.set===s));
   exploreBuffer=[]; clearTimeout(exploreTimer); explorePlayTime=0; typedSoFar='';
   $('main').className=''; showHint=false; hideHintTip(); clearHintHighlight(); updateStats();
-  if(isExploreMode){ showLearn(); renderExplore(); } else { showQuiz(); started=true; nextItem(); }
+  if(isExploreMode){ showLearn(); renderExplore(); }
+  else if(s==='send'){ showSend(); startSendSession(); }
+  else { showQuiz(); started=true; nextItem(); }
 }
 function buildRef(){
   const fill=(id,chars,note)=>{ const el=$(id); el.innerHTML=''; chars.forEach(c=>{ if(!MORSE[c]) return; const d=document.createElement('div'); d.className='ref-item'; const mean=note&&note[c]?`<span class="ref-mean">${note[c]}</span>`:''; d.innerHTML=`<span class="ref-char">${c}</span><span class="ref-code">${MORSE[c]}</span>${mean}`; el.appendChild(d); }); };
@@ -669,7 +740,7 @@ function buildRef(){
     pel.appendChild(d);
   });
 }
-function toggleRef(){ const ov=$('ref-overlay'); ov.classList.toggle('open'); if(ov.classList.contains('open')) buildRef(); }
+function toggleRef(){ const ov=$('ref-overlay'); ov.classList.toggle('open'); if(ov.classList.contains('open')){ releaseSend(); buildRef(); } }
 
 $('ref-close').addEventListener('click',toggleRef);
 $('ref-overlay').addEventListener('click',e=>{ if(e.target===$('ref-overlay')) toggleRef(); });
@@ -681,12 +752,519 @@ window.addEventListener('storage', onStorage);
 window.addEventListener('pagehide', ()=>{ if(!applyingRemote) saveProgress(); });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if($('ref-overlay').classList.contains('open')) toggleRef(); return; }
+  if(currentSet==='send'){
+    if(e.key===' '||e.code==='Space'){ e.preventDefault(); replaySend(); return; }
+    if(e.key==='`'||e.key==='~'){ e.preventDefault(); hintSend(); return; }
+    if(e.key==='Tab'){ e.preventDefault(); switchSet(SETS[(SETS.indexOf(currentSet)+1)%SETS.length]); return; }
+    return;
+  }
   if(e.key===' '){ e.preventDefault(); if(isExploreMode||isSentenceMode) handleKey(' '); else replayItem(); return; }
   if(e.key==='Tab'){ e.preventDefault(); switchSet(SETS[(SETS.indexOf(currentSet)+1)%SETS.length]); return; }
   if(e.key==='`'||e.key==='~'){ e.preventDefault(); handleHint(); return; }
   const valid='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?/=+-()@!:\'';
   if(valid.includes(e.key)) handleKey(e.key);
 });
+
+// USB key adapter: VBand holds [ dit and ] dah; Lakey holds the left and right mouse buttons.
+let kst=freshKeyer();
+let elements='', sendTape=[], judgeMsg=null, pendingAdvance=false;
+let src={key:{dit:false,dah:false},mouse:{dit:false,dah:false},touch:{dit:false,dah:false}};
+const ptrs=new Map();
+let keyerTimer=null, charTimer=null, wordTimer=null, litTimer=null, advanceTimer=null, bounceTimer=null, touchStamp=-10000;
+let straightHeld=false, straightT=0;
+let sideOsc=null, sideGain=null;
+
+function ensureTone(){
+  if(sideOsc) return;
+  const ac=getCtx();
+  sideOsc=ac.createOscillator(); sideGain=ac.createGain();
+  sideOsc.frequency.value=600; sideGain.gain.value=0;
+  sideOsc.connect(sideGain); sideGain.connect(ac.destination); sideOsc.start();
+}
+function sideKill(){
+  if(!sideGain) return;
+  const t=getCtx().currentTime;
+  sideGain.gain.cancelScheduledValues(t);
+  sideGain.gain.setValueAtTime(0,t);
+}
+function sideSet(on){
+  ensureTone();
+  const t=getCtx().currentTime, g=sideGain.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(on?0.4:0, t, 0.003);
+}
+function beepSpan(start,end){
+  ensureTone();
+  const ac=getCtx();
+  const t0=Math.max(start, ac.currentTime);
+  const t1=Math.max(end, t0+0.012);
+  const g=sideGain.gain;
+  g.cancelScheduledValues(t0);
+  g.setValueAtTime(0, t0);
+  g.linearRampToValueAtTime(0.4, t0+0.004);
+  g.setValueAtTime(0.4, t1-0.004);
+  g.linearRampToValueAtTime(0, t1);
+}
+function freshKeyer(){
+  return {kDit:false,kDah:false,bufDit:false,bufDah:false,arm:null,squeeze:false,phase:'idle',el:null,lastEl:null,sounding:false,queued:false};
+}
+// Opposite paddle is remembered during the element and the gap after it. A squeeze is both paddles closed.
+function notePaddles(){
+  if(kst.phase!=='mark'&&kst.phase!=='gap') return;
+  if(kst.el==='.'&&kst.kDah) kst.bufDah=true;
+  if(kst.el==='-'&&kst.kDit) kst.bufDit=true;
+  if(kst.kDit&&kst.kDah) kst.squeeze=true;
+}
+// Yaesu ELEKEY-A: once a squeeze ends with both paddles up, the element underway finishes and nothing follows.
+function modeARelease(){
+  if(!iambicB&&kst.squeeze&&!kst.kDit&&!kst.kDah){ kst.bufDit=false; kst.bufDah=false; }
+  if(!kst.kDit&&!kst.kDah) kst.squeeze=false;
+}
+function chooseEl(){
+  if(kst.kDit) kst.bufDit=true;
+  if(kst.kDah) kst.bufDah=true;
+  modeARelease();
+  let el=null;
+  if(kst.bufDit&&kst.bufDah) el=kst.lastEl==='.'?'-':kst.lastEl==='-'?'.':(kst.arm||'.');
+  else if(kst.bufDit) el='.';
+  else if(kst.bufDah) el='-';
+  if(el==='.') kst.bufDit=false;
+  if(el==='-') kst.bufDah=false;
+  kst.arm=null;
+  return el;
+}
+function finishCharacter(perfDue){
+  kst.phase='idle';
+  kst.el=null;
+  kst.sounding=false;
+  kst.squeeze=false;
+  kst.bufDit=false;
+  kst.bufDah=false;
+  kst.arm=null;
+  const ditMs=dotLen()*1000;
+  const wait=Math.max(0, perfDue-performance.now());
+  clearTimeout(charTimer); clearTimeout(wordTimer);
+  charTimer=setTimeout(commitElements, wait+2*ditMs);
+  if(currentSet==='send'?sendFree:(isSentenceMode||isExploreMode)) wordTimer=setTimeout(onWordGap, wait+6*ditMs);
+}
+function beginElement(el, audioStart){
+  // A squeeze that ended before the tone starts sends only the first paddle.
+  if(kst.phase==='idle'){
+    if(el==='.'&&!kst.kDah) kst.bufDah=false;
+    if(el==='-'&&!kst.kDit) kst.bufDit=false;
+  }
+  kst.phase='mark';
+  kst.sounding=true;
+  kst.el=el;
+  kst.lastEl=el;
+  if(kst.kDit&&kst.kDah) kst.squeeze=true;
+  notePaddles();
+  const ac=getCtx();
+  const t=Math.max(audioStart, ac.currentTime);
+  const dit=dotLen();
+  const dur=el==='.'?dit:dit*3;
+  beepSpan(t, t+dur);
+  noteElement(el);
+  kst.queued=true;
+  queueAt(t+dur, performance.now()+(t-ac.currentTime+dur)*1000);
+}
+function renderLive(){
+  if($('send-live')) $('send-live').textContent=elements;
+  const fb=$('feedback');
+  if(fb&&currentSet!=='send'){ fb.className=''; fb.textContent=elements; }
+}
+function renderSendNote(){
+  const note=$('send-note'); note.className='';
+  if(judgeMsg){ note.textContent=judgeMsg.text; note.className=judgeMsg.cls; return; }
+  if(sendFree){
+    note.textContent=sendTape.length?sendTape.join(''):'send anything';
+    if(sendTape.length) note.className='tape';
+    return;
+  }
+  if(showHint&&currentTarget&&MORSE[currentTarget]){ note.textContent=MORSE[currentTarget]; note.className='hint'; return; }
+  note.textContent='send the letter';
+}
+function releaseSend(){
+  src.key.dit=src.key.dah=false;
+  src.mouse.dit=src.mouse.dah=false;
+  src.touch.dit=src.touch.dah=false;
+  ptrs.clear();
+  straightHeld=false;
+  clearTimeout(bounceTimer); bounceTimer=null;
+  clearTimeout(keyerTimer); keyerTimer=null;
+  clearTimeout(charTimer); charTimer=null;
+  clearTimeout(wordTimer); wordTimer=null;
+  clearTimeout(litTimer); litTimer=null;
+  clearTimeout(advanceTimer); advanceTimer=null;
+  pendingAdvance=false;
+  kst=freshKeyer();
+  elements='';
+  sideKill();
+  if(currentSet==='send'&&$('send-live')) renderLive();
+  else if($('feedback')&&currentSet!=='send') $('feedback').textContent='';
+}
+function syncKeyerChrome(){
+  $('opt-paddle').classList.toggle('selected', keyType==='paddle');
+  $('opt-straight').classList.toggle('selected', keyType==='straight');
+  $('opt-iambic-a').classList.toggle('selected', !iambicB);
+  $('opt-iambic-b').classList.toggle('selected', !!iambicB);
+  $('opt-swap').classList.toggle('selected', !!keySwap);
+  $('opt-drill').classList.toggle('selected', !sendFree);
+  $('opt-free').classList.toggle('selected', !!sendFree);
+  const straight=keyType==='straight';
+  $('opt-iambic-a').disabled=straight;
+  $('opt-iambic-b').disabled=straight;
+  const see=sendFree?' Speed is the WPM row.':' Speed is the WPM row. Space hears it. Hint shows the pattern.';
+  $('keyer-help').textContent=straight
+    ? 'Straight key on every mode. Either mouse button, or [ or ].'+see
+    : 'Paddle on every mode. Left button or [ is dit, right button or ] is dah.'+see;
+}
+function nextSendTarget(){
+  const list=KOCH.slice(0, Math.max(1, unlocked.letters||1));
+  currentTarget=pickDifferent(list);
+  elements='';
+  judgeMsg=null;
+  showHint=false;
+  $('main').className='';
+  $('send-target').textContent=currentTarget;
+  $('send-target').className='big-char prompt';
+  renderLive();
+  renderSendNote();
+  updateStats();
+}
+function startSendSession(){
+  releaseSend();
+  syncKeyerChrome();
+  judgeMsg=null;
+  sendTape=[];
+  showHint=false;
+  $('main').className='';
+  if(sendFree){
+    $('send-target').textContent='·';
+    $('send-target').className='big-char prompt';
+    renderLive();
+    renderSendNote();
+    updateStats();
+  } else {
+    currentTarget='';
+    nextSendTarget();
+  }
+}
+function hintSend(){
+  if(currentSet!=='send'||sendFree) return;
+  showHint=!showHint;
+  renderSendNote();
+}
+function replaySend(){
+  if(currentSet!=='send'||sendFree||!currentTarget||kst.sounding||straightHeld) return;
+  playTiming(patternTiming(MORSE[currentTarget]||''));
+}
+function queueAdvance(){
+  pendingAdvance=true;
+  clearTimeout(advanceTimer);
+  advanceTimer=setTimeout(()=>{ if(!pendingAdvance) return; pendingAdvance=false; nextSendTarget(); }, 700);
+}
+function onWordGap(){
+  wordTimer=null;
+  if(currentSet!=='send'){
+    if(isSentenceMode||isExploreMode) handleKey(' ', true);
+    return;
+  }
+  if(!sendFree||!sendTape.length||sendTape[sendTape.length-1]===' ') return;
+  sendTape.push(' ');
+  renderSendNote();
+}
+function answerFromKeyer(code){
+  if($('main').classList.contains('correct')) return;
+  cancelUi();
+  if($('feedback')){ $('feedback').textContent=''; $('feedback').className=''; }
+  if(isProsignMode){
+    const hit=PROSIGNS.find(p=>p.code===code);
+    if(hit){
+      for(const ch of hit.forms[0]){
+        handleKey(ch, true);
+        if($('main').classList.contains('wrong')) break;
+      }
+      return;
+    }
+  }
+  const ch=MORSE_REV[code];
+  if(ch) handleKey(ch, true);
+}
+function onSentChar(code){
+  if(currentSet!=='send'){ elements=''; answerFromKeyer(code); return; }
+  const ch=MORSE_REV[code]||'#';
+  renderLive();
+  if(sendFree){
+    sendTape.push(ch);
+    if(sendTape.length>40) sendTape.splice(0, sendTape.length-40);
+    $('send-target').textContent=ch;
+    $('send-target').className='big-char '+(ch==='#'?'wrong-ans':'correct-ans');
+    renderSendNote();
+    return;
+  }
+  const st=curStats();
+  st.attempts++;
+  if(ch===currentTarget){
+    st.correct++; st.streak++;
+    judgeMsg={text:'✓  '+code, cls:'ok'};
+    $('send-target').className='big-char correct-ans';
+    $('main').className='correct';
+    updateStats();
+    renderSendNote();
+    queueAdvance();
+  } else {
+    st.streak=0;
+    judgeMsg={text:'sent '+code+' · need '+(MORSE[currentTarget]||''), cls:'err'};
+    $('send-target').className='big-char wrong-ans';
+    $('main').className='wrong';
+    updateStats();
+    renderSendNote();
+  }
+}
+function commitElements(){
+  charTimer=null;
+  if(!elements) return;
+  kst.lastEl=null;
+  const code=elements;
+  elements='';
+  onSentChar(code);
+}
+function clearJudgeForKey(){
+  if(pendingAdvance){
+    pendingAdvance=false;
+    clearTimeout(advanceTimer);
+    if(!sendFree) nextSendTarget();
+    return;
+  }
+  if(!judgeMsg) return;
+  judgeMsg=null;
+  $('main').className='';
+  if(!sendFree){
+    $('send-target').textContent=currentTarget;
+    $('send-target').className='big-char prompt';
+  }
+  renderSendNote();
+}
+function noteElement(el){
+  stopAudio();
+  if(!$('main').classList.contains('correct')) cancelUi();
+  clearTimeout(charTimer); charTimer=null;
+  clearTimeout(wordTimer); wordTimer=null;
+  clearJudgeForKey();
+  elements+=el;
+  renderLive();
+  if(elements.length>=10){
+    const code=elements;
+    elements='';
+    onSentChar(code);
+  }
+}
+function queueAt(audioWhen, perfDue){
+  clearTimeout(keyerTimer);
+  const delay=Math.max(0, perfDue-performance.now());
+  keyerTimer=setTimeout(()=>stepKeyer(audioWhen, perfDue), delay);
+}
+function stepKeyer(audioWhen, perfDue){
+  keyerTimer=null;
+  kst.queued=false;
+  if(keyType!=='paddle'||refOpen()){
+    kst.phase='idle'; kst.el=null; kst.sounding=false; kst.squeeze=false;
+    sideKill();
+    return;
+  }
+  if(kst.phase==='mark'){
+    notePaddles();
+    modeARelease();
+    kst.phase='gap';
+    kst.queued=true;
+    // A late timer shortens the gap; the element clock stays on the wall time.
+    const ditMs=dotLen()*1000;
+    queueAt(audioWhen+dotLen(), perfDue+ditMs);
+    return;
+  }
+  const el=chooseEl();
+  if(!el){ finishCharacter(perfDue); return; }
+  beginElement(el, Math.max(audioWhen, getCtx().currentTime));
+}
+function paddleLevel(dit, dah){
+  dit=!!dit; dah=!!dah;
+  if(dit===kst.kDit&&dah===kst.kDah) return;
+  const ditRise=dit&&!kst.kDit, dahRise=dah&&!kst.kDah;
+  kst.kDit=dit; kst.kDah=dah;
+  if(kst.phase==='idle'){
+    if(ditRise){ kst.bufDit=true; if(!kst.arm) kst.arm='.'; }
+    if(dahRise){ kst.bufDah=true; if(!kst.arm) kst.arm='-'; }
+  } else {
+    notePaddles();
+    modeARelease();
+  }
+  if(kst.phase==='idle'&&!kst.queued&&(kst.bufDit||kst.bufDah)){
+    clearTimeout(charTimer); charTimer=null;
+    clearTimeout(wordTimer); wordTimer=null;
+    stepKeyer(getCtx().currentTime, performance.now());
+  }
+}
+function beginStraight(){
+  straightHeld=true;
+  straightT=performance.now();
+  clearTimeout(charTimer); charTimer=null;
+  clearTimeout(wordTimer); wordTimer=null;
+  clearTimeout(litTimer); litTimer=null;
+  stopAudio();
+  if(!$('main').classList.contains('correct')) cancelUi();
+  clearJudgeForKey();
+  sideSet(true);
+}
+function endStraight(){
+  straightHeld=false;
+  sideSet(false);
+  if(keyType!=='straight'||refOpen()) return;
+  const ms=performance.now()-straightT;
+  const unit=dotLen()*1000;
+  if(ms>=20){
+    elements+=ms<unit*2?'.':'-';
+    renderLive();
+    if(elements.length>=10){ commitElements(); return; }
+  }
+  clearTimeout(charTimer); clearTimeout(wordTimer);
+  charTimer=setTimeout(commitElements, unit*2.2);
+  if(currentSet==='send'?sendFree:(isSentenceMode||isExploreMode)) wordTimer=setTimeout(onWordGap, unit*7);
+}
+function straightLevel(down){
+  if(down){
+    clearTimeout(bounceTimer); bounceTimer=null;
+    if(!straightHeld) beginStraight();
+  } else if(straightHeld){
+    clearTimeout(bounceTimer);
+    bounceTimer=setTimeout(endStraight, 12);
+  }
+}
+function applyContacts(){
+  let dit=src.key.dit||src.mouse.dit||src.touch.dit;
+  let dah=src.key.dah||src.mouse.dah||src.touch.dah;
+  if(keyType==='paddle'&&keySwap){ const s=dit; dit=dah; dah=s; }
+  if(refOpen()) return;
+  if(keyType==='straight') straightLevel(dit||dah);
+  else paddleLevel(dit, dah);
+}
+function setKeySide(side, down){
+  src.key[side]=down;
+  applyContacts();
+}
+function bracketSide(e){
+  if(e.ctrlKey||e.altKey||e.metaKey) return null;
+  if(e.code==='BracketLeft'||e.key==='['||e.key==='{') return 'dit';
+  if(e.code==='BracketRight'||e.key===']'||e.key==='}') return 'dah';
+  return null;
+}
+function refOpen(){ return $('ref-overlay').classList.contains('open'); }
+function syncTouch(){
+  let dit=false, dah=false;
+  for(const side of ptrs.values()){
+    if(keyType==='straight'||side!=='dah') dit=true;
+    else dah=true;
+  }
+  src.touch.dit=dit; src.touch.dah=dah;
+  applyContacts();
+}
+function sideFromPointer(e){
+  if(keyType==='straight') return 'dit';
+  return e.clientX<window.innerWidth/2?'dit':'dah';
+}
+function setKeyType(t){
+  if(t!=='paddle'&&t!=='straight') return;
+  keyType=t;
+  if(currentSet==='send') releaseSend();
+  syncKeyerChrome();
+  saveProgress();
+  if(currentSet==='send') renderSendNote();
+}
+function setIambic(b){
+  if(keyType==='straight') return;
+  iambicB=!!b;
+  syncKeyerChrome();
+  saveProgress();
+}
+function toggleSwap(){
+  keySwap=!keySwap;
+  syncKeyerChrome();
+  saveProgress();
+  applyContacts();
+}
+function setSendFree(on){
+  sendFree=!!on;
+  syncKeyerChrome();
+  saveProgress();
+  if(currentSet==='send') startSendSession();
+}
+
+document.addEventListener('keydown', e=>{
+  const side=bracketSide(e);
+  if(!side||refOpen()) return;
+  e.preventDefault();
+  if(e.repeat) return;
+  setKeySide(side, true);
+});
+document.addEventListener('keyup', e=>{
+  const side=bracketSide(e);
+  if(!side) return;
+  src.key[side]=false;
+  applyContacts();
+});
+window.addEventListener('blur', releaseSend);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) releaseSend(); });
+
+function mouseOnControl(el){
+  return !!(el&&el.closest&&el.closest('button, a, input, select, textarea, #ref-popup'));
+}
+(function bindKeyer(){
+  document.addEventListener('contextmenu', e=>e.preventDefault(), true);
+  document.addEventListener('auxclick', e=>{ if(e.button===2) e.preventDefault(); }, true);
+  document.addEventListener('mousedown', e=>{
+    if(e.button!==0&&e.button!==2) return;
+    if(performance.now()-touchStamp<800) return;
+    if(refOpen()) return;
+    if(e.button===2){
+      e.preventDefault();
+      src.mouse.dah=true;
+      applyContacts();
+      return;
+    }
+    if(mouseOnControl(e.target)) return;
+    e.preventDefault();
+    src.mouse.dit=true;
+    applyContacts();
+  }, true);
+  window.addEventListener('mouseup', e=>{
+    let changed=false;
+    if(e.button===0&&src.mouse.dit){ src.mouse.dit=false; changed=true; }
+    if(e.button===2&&src.mouse.dah){ src.mouse.dah=false; changed=true; }
+    if(changed) applyContacts();
+  });
+  document.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse') return;
+    if(refOpen()||mouseOnControl(e.target)) return;
+    e.preventDefault();
+    try{ e.target.setPointerCapture(e.pointerId); }catch(err){}
+    ptrs.set(e.pointerId, sideFromPointer(e));
+    touchStamp=performance.now();
+    syncTouch();
+  }, {capture:true, passive:false});
+  document.addEventListener('pointermove', e=>{
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, sideFromPointer(e));
+    syncTouch();
+  });
+  const endPtr=e=>{
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    touchStamp=performance.now();
+    syncTouch();
+  };
+  document.addEventListener('pointerup', endPtr);
+  document.addEventListener('pointercancel', endPtr);
+})();
 
 window.handleKey=handleKey; window.switchSet=switchSet; window.replayItem=replayItem;
 window.handleHint=handleHint; window.toggleRef=toggleRef;
@@ -698,7 +1276,10 @@ document.querySelectorAll('.set-btn').forEach(b=>b.classList.toggle('active',b.d
 isProsignMode=currentSet==='prosigns';
 isWordMode=currentSet==='common'||currentSet==='callsigns'||isProsignMode;
 isSentenceMode=currentSet==='sentence'; isExploreMode=currentSet==='explore';
-if(isExploreMode){ showLearn(); renderExplore(); } else { showQuiz(); nextItem(); }
+if(isExploreMode){ showLearn(); renderExplore(); }
+else if(currentSet==='send'){ showSend(); startSendSession(); }
+else { showQuiz(); nextItem(); }
+syncKeyerChrome();
 updateStats();
 </script>
 </body>
