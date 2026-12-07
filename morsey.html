@@ -1,6 +1,6 @@
 <!--
   Morsey — CW Morse Trainer
-  Version 1.7
+  Version 1.8
   Copyright (C) 2026 Anand Babu Periasamy (@abperiasamy on X)
 
   This program is free software: you can redistribute it and/or modify
@@ -31,7 +31,11 @@
   .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .stat-label { font-size: 0.6rem; color: #4a6a9c; text-transform: uppercase; letter-spacing: 1.5px; }
   .stat-val { font-size: 1.4rem; font-weight: bold; color: #a0b4e0; }
-  #reset-btn { background: none; border: 1.5px solid #3a2a2a; color: #d04545; font-family: inherit; font-size: 0.65rem; font-weight: bold; padding: 6px 10px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; -webkit-tap-highlight-color: transparent; }
+  #stat-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  #settings-btn, #reset-btn { background: none; font-family: inherit; font-size: 0.65rem; font-weight: bold; padding: 6px 10px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  #settings-btn { border: 1.5px solid #2a3a5a; color: #8eb4dc; }
+  #settings-btn:hover { background: #12182a; border-color: #3a5a9c; }
+  #reset-btn { border: 1.5px solid #3a2a2a; color: #d04545; }
   #reset-btn:hover { background: #1a0a0a; border-color: #6a2a2a; }
 
   #sets { display: flex; gap: 5px; flex-shrink: 0; }
@@ -96,25 +100,29 @@
   .qrs-btn.selected { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
   .qrs-btn.disabled, .wpm-btn:disabled { opacity: 0.3; pointer-events: none; }
 
-  #send-group { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+  #send-group { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; max-height: 100%; overflow: auto; }
   #send-live { font-size: 1.15rem; color: #cc8800; letter-spacing: 4px; min-height: 1.4rem; text-align: center; text-shadow: 0 0 6px #cc8800; font-family: 'Courier New', monospace; }
   #send-note { font-size: 0.85rem; color: #4a6a9c; letter-spacing: 1px; text-align: center; min-height: 1.3rem; max-width: 100%; padding: 0 8px; }
   #send-note.ok { color: #00ff66; text-shadow: 0 0 8px #00ff66; }
   #send-note.err { color: #ff3a1a; text-shadow: 0 0 8px #ff3a1a; }
   #send-note.hint { color: #ffb020; letter-spacing: 4px; text-shadow: 0 0 6px #cc8800; }
   #send-note.tape { color: #00cc44; letter-spacing: 2px; font-size: 1rem; text-shadow: 0 0 6px #00cc44; white-space: pre-wrap; }
+  #send-target.free-tape { font-size: clamp(22px, 4.5vw, 42px); line-height: 1.25; letter-spacing: 1px; max-width: 100%; white-space: pre-wrap; word-break: break-word; color: #00ff66; text-shadow: 0 0 12px #00ff66; }
+  #send-target.free-tape.wrong-ans { color: #ff3a1a; text-shadow: 0 0 12px #ff3a1a; }
+  #send-target.free-idle { font-size: clamp(28px, 5vw, 48px); letter-spacing: 0.5px; word-break: normal; color: #7fdb9a; text-shadow: 0 0 8px #00cc44; }
 
   #keyer { display: none; flex-direction: column; gap: 6px; flex-shrink: 0; }
-  #keyer-help { font-size: 0.72rem; color: #8eb4dc; letter-spacing: 0.2px; text-align: center; line-height: 1.35; }
-  #keyer-opts { display: flex; gap: 5px; flex-wrap: wrap; }
-  #keyer-opts .wpm-btn { flex: 1 1 4.2rem; padding: 0.45rem 4px; }
+  #keyer-help, .settings-note { font-size: 0.72rem; color: #8eb4dc; letter-spacing: 0.2px; line-height: 1.4; }
+  .settings-note { color: #8090b0; }
+  #keyer-opts, #send-opts { display: flex; gap: 5px; flex-wrap: wrap; }
+  #keyer-opts .wpm-btn, #send-opts .wpm-btn { flex: 1 1 auto; padding: 0.45rem 8px; white-space: nowrap; }
 
-  #ref-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
-  #ref-overlay.open { display: flex; }
-  #ref-popup { background: #161926; border: 2px solid #3a5a9c; border-radius: 16px; padding: 16px; max-width: 680px; width: 95vw; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-  #ref-header { display: flex; align-items: center; justify-content: space-between; }
-  #ref-header h2 { font-size: 1.0rem; color: #a0b4e0; letter-spacing: 2px; }
-  #ref-close { background: #1e2f4a; border: 1.5px solid #3a5a9c; color: #a0b4e0; font-family: inherit; font-size: 0.85rem; font-weight: bold; padding: 6px 16px; border-radius: 20px; cursor: pointer; }
+  #ref-overlay, #settings-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+  #ref-overlay.open, #settings-overlay.open { display: flex; }
+  #ref-popup, #settings-popup { background: #161926; border: 2px solid #3a5a9c; border-radius: 16px; padding: 16px; max-width: 680px; width: 95vw; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  #ref-header, #settings-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #ref-header h2, #settings-header h2 { font-size: 1.0rem; color: #a0b4e0; letter-spacing: 2px; }
+  #ref-close, #settings-close { background: #1e2f4a; border: 1.5px solid #3a5a9c; color: #a0b4e0; font-family: inherit; font-size: 0.85rem; font-weight: bold; padding: 6px 16px; border-radius: 20px; cursor: pointer; }
   .ref-section { display: flex; flex-direction: column; gap: 8px; }
   .ref-title { font-size: 0.65rem; color: #555; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #222638; padding-bottom: 4px; }
   .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
@@ -143,10 +151,11 @@
     .stat-val { font-size: 1.1rem; }
     .stat-label { font-size: 0.52rem; }
     #stats { padding: 7px 4px; }
+    #settings-btn, #reset-btn { font-size: 0.58rem; padding: 5px 7px; letter-spacing: 0.4px; }
     .key { height: 2.6rem; font-size: 0.85rem; border-radius: 8px; }
     .key.wide { font-size: 0.7rem; }
     .wpm-btn, .qrs-btn { padding: 0.45rem 0; font-size: 0.72rem; }
-    #keyer-help { font-size: 0.55rem; }
+    #keyer-help, .settings-note { font-size: 0.62rem; }
     .wpm-label { font-size: 0.68rem; }
     #wpm-rows { gap: 4px; }
     .wpm-row { gap: 4px; flex-wrap: wrap; }
@@ -161,11 +170,13 @@
     .stat-val { font-size: 1rem; }
     .big-char { font-size: clamp(32px, 12vh, 64px); }
     #keyer { gap: 3px; }
-    #keyer-help { font-size: 0.58rem; line-height: 1.25; }
+    #keyer-help, .settings-note { font-size: 0.62rem; line-height: 1.3; }
     #send-group { gap: 2px; }
     #send-live, #send-note { min-height: 1rem; }
+    #send-target.free-tape { font-size: clamp(18px, 4vh, 28px); }
+    #send-target.free-idle { font-size: clamp(18px, 5vh, 28px); }
     .key { height: 2.15rem; }
-    .wpm-btn, .qrs-btn, #keyer-opts .wpm-btn { padding: 0.28rem 2px; }
+    .wpm-btn, .qrs-btn, #keyer-opts .wpm-btn, #send-opts .wpm-btn { padding: 0.28rem 2px; }
   }
   @media (max-height: 520px) and (min-width: 700px) {
     #sets { flex-wrap: nowrap; }
@@ -191,6 +202,22 @@
     <div class="ref-section"><div class="ref-title">Prosigns — one character, no letter gap. Tap to hear.</div><div class="ref-grid ref-grid-wide" id="ref-prosigns"></div></div>
   </div>
 </div>
+<div id="settings-overlay">
+  <div id="settings-popup">
+    <div id="settings-header"><h2>SETTINGS</h2><button id="settings-close">✕ Close</button></div>
+    <div class="ref-section">
+      <div class="ref-title">Key</div>
+      <div id="keyer-opts">
+        <button class="wpm-btn" id="opt-straight" title="Straight key. Short press dit, long press dah" onclick="setKeyType('straight')">Straight</button>
+        <button class="wpm-btn" id="opt-iambic-a" title="Iambic A, Yaesu ELEKEY-A" onclick="setIambic(false)">Iambic A</button>
+        <button class="wpm-btn selected" id="opt-iambic-b" title="Iambic B, Yaesu ELEKEY-B" onclick="setIambic(true)">Iambic B</button>
+        <button class="wpm-btn" id="opt-swap" title="Swap dit and dah" onclick="toggleSwap()">Swap</button>
+      </div>
+      <p id="keyer-help"></p>
+      <p class="settings-note">Iambic A finishes the element underway when both paddles are released. Iambic B also sends one opposite element if the other paddle closed during it. Swap exchanges dit and dah. Speed stays on the WPM row.</p>
+    </div>
+  </div>
+</div>
 <div id="unlock-msg"></div>
 
 <div id="app">
@@ -199,7 +226,10 @@
     <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-val" id="s-acc">—</span></div>
     <div class="stat"><span class="stat-label">Correct</span><span class="stat-val" id="s-correct">0</span></div>
     <div class="stat"><span class="stat-label">Pool</span><span class="stat-val" id="s-chars">—</span></div>
-    <button id="reset-btn" onclick="resetProgress()">↺ Reset</button>
+    <div id="stat-actions">
+      <button id="settings-btn" onclick="toggleSettings()">Settings</button>
+      <button id="reset-btn" onclick="resetProgress()">↺ Reset</button>
+    </div>
   </div>
 
   <div id="sets">
@@ -301,13 +331,7 @@
   </div>
 
   <div id="keyer">
-    <div id="keyer-help"></div>
-    <div id="keyer-opts">
-      <button class="wpm-btn selected" id="opt-paddle" onclick="setKeyType('paddle')">Paddle</button>
-      <button class="wpm-btn" id="opt-straight" onclick="setKeyType('straight')">Straight</button>
-      <button class="wpm-btn" id="opt-iambic-a" title="Iambic A, Yaesu ELEKEY-A" onclick="setIambic(false)">A</button>
-      <button class="wpm-btn selected" id="opt-iambic-b" title="Iambic B, Yaesu ELEKEY-B" onclick="setIambic(true)">B</button>
-      <button class="wpm-btn" id="opt-swap" title="Swap dit and dah" onclick="toggleSwap()">Swap</button>
+    <div id="send-opts">
       <button class="wpm-btn selected" id="opt-drill" onclick="setSendFree(false)">Drill</button>
       <button class="wpm-btn" id="opt-free" onclick="setSendFree(true)">Free</button>
       <button class="wpm-btn" onclick="hintSend()">Hint</button>
@@ -691,7 +715,7 @@ function updateStats(){
 }
 function setWpm(v){
   wpm=v;
-  document.querySelectorAll('.wpm-btn').forEach(b=>b.classList.toggle('selected',parseInt(b.textContent)===v));
+  document.querySelectorAll('#wpm-rows .wpm-btn').forEach(b=>b.classList.toggle('selected',parseInt(b.textContent)===v));
   document.querySelectorAll('.qrs-btn').forEach(b=>{ const bv=parseInt(b.textContent)||0; b.classList.toggle('disabled',bv>0&&bv>=wpm); if(bv>0&&bv>=wpm&&fwpm===bv) fwpm=0; });
   saveProgress();
 }
@@ -740,10 +764,23 @@ function buildRef(){
     pel.appendChild(d);
   });
 }
-function toggleRef(){ const ov=$('ref-overlay'); ov.classList.toggle('open'); if(ov.classList.contains('open')){ releaseSend(); buildRef(); } }
+function toggleRef(){
+  const ov=$('ref-overlay');
+  if(!ov.classList.contains('open')&&$('settings-overlay').classList.contains('open')) toggleSettings();
+  ov.classList.toggle('open');
+  if(ov.classList.contains('open')){ releaseSend(); buildRef(); }
+}
+function toggleSettings(){
+  const ov=$('settings-overlay');
+  if(!ov.classList.contains('open')&&$('ref-overlay').classList.contains('open')) toggleRef();
+  ov.classList.toggle('open');
+  if(ov.classList.contains('open')) releaseSend();
+}
 
 $('ref-close').addEventListener('click',toggleRef);
 $('ref-overlay').addEventListener('click',e=>{ if(e.target===$('ref-overlay')) toggleRef(); });
+$('settings-close').addEventListener('click',toggleSettings);
+$('settings-overlay').addEventListener('click',e=>{ if(e.target===$('settings-overlay')) toggleSettings(); });
 document.querySelectorAll('.key[data-char]').forEach(k=>{
   k.addEventListener('mouseenter',()=>{ if(!isExploreMode) return; const ch=k.dataset.char,code=MORSE[ch]||MORSE[ch.toUpperCase()]||''; if(!code) return; $('hover-tip').innerHTML=hintHtml(ch,code); $('hover-tip').style.opacity='1'; });
   k.addEventListener('mouseleave',()=>{ $('hover-tip').style.opacity='0'; });
@@ -751,9 +788,14 @@ document.querySelectorAll('.key[data-char]').forEach(k=>{
 window.addEventListener('storage', onStorage);
 window.addEventListener('pagehide', ()=>{ if(!applyingRemote) saveProgress(); });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ if($('ref-overlay').classList.contains('open')) toggleRef(); return; }
+  if(e.key==='Escape'){
+    if($('settings-overlay').classList.contains('open')) toggleSettings();
+    else if($('ref-overlay').classList.contains('open')) toggleRef();
+    return;
+  }
+  if(overlayOpen()) return;
   if(currentSet==='send'){
-    if(e.key===' '||e.code==='Space'){ e.preventDefault(); replaySend(); return; }
+    if(e.key===' '||e.code==='Space'){ e.preventDefault(); if(sendFree) insertFreeSpace(); else replaySend(); return; }
     if(e.key==='`'||e.key==='~'){ e.preventDefault(); hintSend(); return; }
     if(e.key==='Tab'){ e.preventDefault(); switchSet(SETS[(SETS.indexOf(currentSet)+1)%SETS.length]); return; }
     return;
@@ -873,14 +915,22 @@ function renderLive(){
   const fb=$('feedback');
   if(fb&&currentSet!=='send'){ fb.className=''; fb.textContent=elements; }
 }
+function renderFreeFace(){
+  const text=sendTape.join('');
+  const el=$('send-target');
+  if(!text){
+    el.textContent='send anything';
+    el.className='big-char free-idle';
+  } else {
+    el.textContent=text;
+    const bad=sendTape[sendTape.length-1]==='#';
+    el.className='big-char free-tape'+(bad?' wrong-ans':'');
+  }
+}
 function renderSendNote(){
   const note=$('send-note'); note.className='';
   if(judgeMsg){ note.textContent=judgeMsg.text; note.className=judgeMsg.cls; return; }
-  if(sendFree){
-    note.textContent=sendTape.length?sendTape.join(''):'send anything';
-    if(sendTape.length) note.className='tape';
-    return;
-  }
+  if(sendFree){ note.textContent=''; return; }
   if(showHint&&currentTarget&&MORSE[currentTarget]){ note.textContent=MORSE[currentTarget]; note.className='hint'; return; }
   note.textContent='send the letter';
 }
@@ -904,20 +954,17 @@ function releaseSend(){
   else if($('feedback')&&currentSet!=='send') $('feedback').textContent='';
 }
 function syncKeyerChrome(){
-  $('opt-paddle').classList.toggle('selected', keyType==='paddle');
-  $('opt-straight').classList.toggle('selected', keyType==='straight');
-  $('opt-iambic-a').classList.toggle('selected', !iambicB);
-  $('opt-iambic-b').classList.toggle('selected', !!iambicB);
+  const straight=keyType==='straight';
+  $('opt-straight').classList.toggle('selected', straight);
+  $('opt-iambic-a').classList.toggle('selected', !straight&&!iambicB);
+  $('opt-iambic-b').classList.toggle('selected', !straight&&!!iambicB);
   $('opt-swap').classList.toggle('selected', !!keySwap);
+  $('opt-swap').disabled=straight;
   $('opt-drill').classList.toggle('selected', !sendFree);
   $('opt-free').classList.toggle('selected', !!sendFree);
-  const straight=keyType==='straight';
-  $('opt-iambic-a').disabled=straight;
-  $('opt-iambic-b').disabled=straight;
-  const see=sendFree?' Speed is the WPM row.':' Speed is the WPM row. Space hears it. Hint shows the pattern.';
   $('keyer-help').textContent=straight
-    ? 'Straight key on every mode. Either mouse button, or [ or ].'+see
-    : 'Paddle on every mode. Left button or [ is dit, right button or ] is dah.'+see;
+    ? 'Straight key on every mode. Either mouse button, or [ or ], is the key. A short press is a dit and a long press is a dah.'
+    : 'Iambic paddle on every mode. Left button or [ is dit, right button or ] is dah.';
 }
 function nextSendTarget(){
   const list=KOCH.slice(0, Math.max(1, unlocked.letters||1));
@@ -940,9 +987,8 @@ function startSendSession(){
   showHint=false;
   $('main').className='';
   if(sendFree){
-    $('send-target').textContent='·';
-    $('send-target').className='big-char prompt';
     renderLive();
+    renderFreeFace();
     renderSendNote();
     updateStats();
   } else {
@@ -972,6 +1018,7 @@ function onWordGap(){
   }
   if(!sendFree||!sendTape.length||sendTape[sendTape.length-1]===' ') return;
   sendTape.push(' ');
+  renderFreeFace();
   renderSendNote();
 }
 function answerFromKeyer(code){
@@ -998,8 +1045,7 @@ function onSentChar(code){
   if(sendFree){
     sendTape.push(ch);
     if(sendTape.length>40) sendTape.splice(0, sendTape.length-40);
-    $('send-target').textContent=ch;
-    $('send-target').className='big-char '+(ch==='#'?'wrong-ans':'correct-ans');
+    renderFreeFace();
     renderSendNote();
     return;
   }
@@ -1068,7 +1114,7 @@ function queueAt(audioWhen, perfDue){
 function stepKeyer(audioWhen, perfDue){
   keyerTimer=null;
   kst.queued=false;
-  if(keyType!=='paddle'||refOpen()){
+  if(keyType!=='paddle'||overlayOpen()){
     kst.phase='idle'; kst.el=null; kst.sounding=false; kst.squeeze=false;
     sideKill();
     return;
@@ -1119,7 +1165,7 @@ function beginStraight(){
 function endStraight(){
   straightHeld=false;
   sideSet(false);
-  if(keyType!=='straight'||refOpen()) return;
+  if(keyType!=='straight'||overlayOpen()) return;
   const ms=performance.now()-straightT;
   const unit=dotLen()*1000;
   if(ms>=20){
@@ -1144,7 +1190,7 @@ function applyContacts(){
   let dit=src.key.dit||src.mouse.dit||src.touch.dit;
   let dah=src.key.dah||src.mouse.dah||src.touch.dah;
   if(keyType==='paddle'&&keySwap){ const s=dit; dit=dah; dah=s; }
-  if(refOpen()) return;
+  if(overlayOpen()) return;
   if(keyType==='straight') straightLevel(dit||dah);
   else paddleLevel(dit, dah);
 }
@@ -1158,7 +1204,7 @@ function bracketSide(e){
   if(e.code==='BracketRight'||e.key===']'||e.key==='}') return 'dah';
   return null;
 }
-function refOpen(){ return $('ref-overlay').classList.contains('open'); }
+function overlayOpen(){ return $('ref-overlay').classList.contains('open')||$('settings-overlay').classList.contains('open'); }
 function syncTouch(){
   let dit=false, dah=false;
   for(const side of ptrs.values()){
@@ -1174,6 +1220,7 @@ function sideFromPointer(e){
 }
 function setKeyType(t){
   if(t!=='paddle'&&t!=='straight') return;
+  if(t===keyType){ syncKeyerChrome(); return; }
   keyType=t;
   if(currentSet==='send') releaseSend();
   syncKeyerChrome();
@@ -1181,19 +1228,36 @@ function setKeyType(t){
   if(currentSet==='send') renderSendNote();
 }
 function setIambic(b){
-  if(keyType==='straight') return;
-  iambicB=!!b;
+  b=!!b;
+  const entering=keyType!=='paddle';
+  if(!entering&&iambicB===b){ syncKeyerChrome(); return; }
+  iambicB=b;
+  keyType='paddle';
+  if(entering&&currentSet==='send') releaseSend();
   syncKeyerChrome();
   saveProgress();
+  if(entering&&currentSet==='send') renderSendNote();
 }
 function toggleSwap(){
+  if(keyType==='straight') return;
   keySwap=!keySwap;
   syncKeyerChrome();
   saveProgress();
   applyContacts();
 }
+function insertFreeSpace(){
+  if(currentSet!=='send'||!sendFree) return;
+  if(elements||kst.sounding||straightHeld) return;
+  if(!sendTape.length||sendTape[sendTape.length-1]===' ') return;
+  clearTimeout(wordTimer); wordTimer=null;
+  sendTape.push(' ');
+  renderFreeFace();
+  renderSendNote();
+}
 function setSendFree(on){
-  sendFree=!!on;
+  on=!!on;
+  if(on===sendFree){ syncKeyerChrome(); return; }
+  sendFree=on;
   syncKeyerChrome();
   saveProgress();
   if(currentSet==='send') startSendSession();
@@ -1201,7 +1265,7 @@ function setSendFree(on){
 
 document.addEventListener('keydown', e=>{
   const side=bracketSide(e);
-  if(!side||refOpen()) return;
+  if(!side||overlayOpen()) return;
   e.preventDefault();
   if(e.repeat) return;
   setKeySide(side, true);
@@ -1216,7 +1280,7 @@ window.addEventListener('blur', releaseSend);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) releaseSend(); });
 
 function mouseOnControl(el){
-  return !!(el&&el.closest&&el.closest('button, a, input, select, textarea, #ref-popup'));
+  return !!(el&&el.closest&&el.closest('button, a, input, select, textarea, #ref-overlay, #settings-overlay'));
 }
 (function bindKeyer(){
   document.addEventListener('contextmenu', e=>e.preventDefault(), true);
@@ -1224,7 +1288,7 @@ function mouseOnControl(el){
   document.addEventListener('mousedown', e=>{
     if(e.button!==0&&e.button!==2) return;
     if(performance.now()-touchStamp<800) return;
-    if(refOpen()) return;
+    if(overlayOpen()) return;
     if(e.button===2){
       e.preventDefault();
       src.mouse.dah=true;
@@ -1244,7 +1308,7 @@ function mouseOnControl(el){
   });
   document.addEventListener('pointerdown', e=>{
     if(e.pointerType==='mouse') return;
-    if(refOpen()||mouseOnControl(e.target)) return;
+    if(overlayOpen()||mouseOnControl(e.target)) return;
     e.preventDefault();
     try{ e.target.setPointerCapture(e.pointerId); }catch(err){}
     ptrs.set(e.pointerId, sideFromPointer(e));
