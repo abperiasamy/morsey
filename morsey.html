@@ -1,6 +1,6 @@
 <!--
   Morsey — CW Morse Trainer
-  Version 1.9
+  Version 2.0
   Copyright (C) 2026 Anand Babu Periasamy (@abperiasamy on X)
 
   This program is free software: you can redistribute it and/or modify
@@ -29,8 +29,12 @@
 
   #stats { display: flex; justify-content: space-around; align-items: center; background: #1a1f30; border-radius: 12px; padding: 10px 8px; flex-shrink: 0; }
   .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .stat-label { font-size: 0.6rem; color: #4a6a9c; text-transform: uppercase; letter-spacing: 1.5px; }
+  .stat-label { font-size: 0.6rem; color: #7f9ccb; text-transform: uppercase; letter-spacing: 1.5px; }
   .stat-val { font-size: 1.4rem; font-weight: bold; color: #a0b4e0; }
+  .stat { position: relative; }
+  #next-bar { position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; border-radius: 2px; background: #2a3a5a; overflow: hidden; visibility: hidden; }
+  #next-bar.on { visibility: visible; }
+  #next-fill { display: block; height: 100%; width: 0; background: #00cc44; transition: width .2s; }
   #stat-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
   #settings-btn, #reset-btn { background: none; font-family: inherit; font-size: 0.65rem; font-weight: bold; padding: 6px 10px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   #settings-btn { border: 1.5px solid #2a3a5a; color: #8eb4dc; }
@@ -39,7 +43,7 @@
   #reset-btn:hover { background: #1a0a0a; border-color: #6a2a2a; }
 
   #sets { display: flex; gap: 5px; flex-shrink: 0; }
-  .set-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #555; padding: 0.55rem 2px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .set-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #8a90a6; padding: 0.55rem 2px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 0.75rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   .set-btn.active { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
 
   #main {
@@ -88,21 +92,22 @@
   .kb-row { display: flex; flex-direction: row; gap: 6px; width: 100%; }
   .key { flex: 1 1 0; min-width: 0; height: 3.2rem; background: #1c1e30; border: 2px solid #252a3d; border-radius: 12px; color: #9090c0; font-family: inherit; font-size: 1.0rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .1s, border-color .1s, color .1s, transform .08s; -webkit-tap-highlight-color: transparent; user-select: none; }
   .key:active, .key.pressed { background: #2a3a5c; border-color: #3a5a9c; color: #a0b4e0; transform: scale(0.92); }
+  .key.locked { opacity: 0.4; }
   .key.hint-highlight { background: #2a3a5c; border-color: #5a8adc; color: #d0e4ff; box-shadow: 0 0 10px #3a6adc66; }
   .key.wide { flex: 1.8 1 0; font-size: 0.85rem; color: #6080a0; }
 
   #wpm-rows { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
   .wpm-row { display: flex; gap: 6px; align-items: center; }
-  .wpm-label { font-size: 0.7rem; color: #555; font-weight: bold; letter-spacing: 1px; flex-shrink: 0; width: 2.8rem; }
-  .wpm-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #555; padding: 0.5rem 0; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; }
+  .wpm-label { font-size: 0.7rem; color: #8a90a6; font-weight: bold; letter-spacing: 1px; flex-shrink: 0; width: 2.8rem; }
+  .wpm-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #8a90a6; padding: 0.5rem 0; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; }
   .wpm-btn.selected { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
-  .qrs-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #555; padding: 0.5rem 0; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; }
+  .qrs-btn { flex: 1; background: #161926; border: 2px solid #222638; color: #8a90a6; padding: 0.5rem 0; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; font-weight: bold; transition: all .15s; -webkit-tap-highlight-color: transparent; }
   .qrs-btn.selected { background: #1a2a4a; border-color: #3a5a9c; color: #a0b4e0; }
   .qrs-btn.disabled, .wpm-btn:disabled { opacity: 0.3; pointer-events: none; }
 
   #send-group { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; max-height: 100%; overflow: auto; }
   #send-live { font-size: 1.15rem; color: #cc8800; letter-spacing: 4px; min-height: 1.4rem; text-align: center; text-shadow: 0 0 6px #cc8800; font-family: 'Courier New', monospace; }
-  #send-note { font-size: 0.85rem; color: #4a6a9c; letter-spacing: 1px; text-align: center; min-height: 1.3rem; max-width: 100%; padding: 0 8px; }
+  #send-note { font-size: 0.85rem; color: #7f9ccb; letter-spacing: 1px; text-align: center; min-height: 1.3rem; max-width: 100%; padding: 0 8px; }
   #send-note.ok { color: #00ff66; text-shadow: 0 0 8px #00ff66; }
   #send-note.err { color: #ff3a1a; text-shadow: 0 0 8px #ff3a1a; }
   #send-note.hint { color: #ffb020; letter-spacing: 4px; text-shadow: 0 0 6px #cc8800; }
@@ -124,7 +129,7 @@
   #ref-header h2, #settings-header h2 { font-size: 1.0rem; color: #a0b4e0; letter-spacing: 2px; }
   #ref-close, #settings-close { background: #1e2f4a; border: 1.5px solid #3a5a9c; color: #a0b4e0; font-family: inherit; font-size: 0.85rem; font-weight: bold; padding: 6px 16px; border-radius: 20px; cursor: pointer; }
   .ref-section { display: flex; flex-direction: column; gap: 8px; }
-  .ref-title { font-size: 0.65rem; color: #555; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #222638; padding-bottom: 4px; }
+  .ref-title { font-size: 0.65rem; color: #8a90a6; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #222638; padding-bottom: 4px; }
   .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
   .ref-item { background: #1c1e30; border: 1.5px solid #252a3d; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
   .ref-char { font-size: 1.2rem; font-weight: bold; color: #c8d8ff; }
@@ -149,7 +154,7 @@
     #sets { flex-wrap: wrap; gap: 4px; }
     .set-btn { flex: 1 1 calc(20% - 4px); min-width: 0; padding: 0.45rem 2px; font-size: 0.68rem; }
     .stat-val { font-size: 1.1rem; }
-    .stat-label { font-size: 0.52rem; }
+    .stat-label { font-size: 0.52rem; letter-spacing: 0.3px; }
     #stats { padding: 7px 4px; }
     #settings-btn, #reset-btn { font-size: 0.58rem; padding: 5px 7px; letter-spacing: 0.4px; }
     .key { height: 2.6rem; font-size: 0.85rem; border-radius: 8px; }
@@ -226,6 +231,7 @@
     <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-val" id="s-acc">—</span></div>
     <div class="stat"><span class="stat-label">Correct</span><span class="stat-val" id="s-correct">0</span></div>
     <div class="stat"><span class="stat-label">Pool</span><span class="stat-val" id="s-chars">—</span></div>
+    <div class="stat" title="Correct in a row toward the next character"><span class="stat-label">Next key</span><span class="stat-val" id="s-next">—</span><span id="next-bar"><span id="next-fill"></span></span></div>
     <div id="stat-actions">
       <button id="settings-btn" onclick="toggleSettings()">Settings</button>
       <button id="reset-btn" onclick="resetProgress()">↺ Reset</button>
@@ -470,7 +476,7 @@ let stats=blankStats();
 let unlocked={letters:4, numbers:4, mixed:6};
 let epoch=0, rev=0, applyingRemote=false, persistOk=true;
 let showHint=false, playing=false, isWordMode=false, isProsignMode=false, isSentenceMode=false, isExploreMode=true;
-let exploreBuffer=[], exploreTimer=null, explorePlayTime=0, audioNodes=[], audioDoneTimer=null;
+let exploreBuffer=[], exploreTimer=null, explorePlayTime=0, audioNodes=[], audioDoneTimer=null, audioStart=0;
 loadProgress();
 
 const $=id=>document.getElementById(id);
@@ -576,7 +582,7 @@ function playTiming(seq, done, lead=0.05){
   stopAudio();
   const ac=getCtx(); playing=true;
   const {end,nodes}=scheduleTiming(seq, ac.currentTime+lead, true);
-  audioNodes=nodes;
+  audioNodes=nodes; audioStart=ac.currentTime+lead;
   clearTimeout(audioDoneTimer);
   audioDoneTimer=setTimeout(()=>{playing=false;if(done)done();},Math.max(0,(end-ac.currentTime)*1000));
 }
@@ -675,9 +681,14 @@ function handleKey(key, fromKeyer){
     return;
   }
   if(key===' '){ if(!isSentenceMode) return; }
-  else { if(playing&&!(isWordMode||isSentenceMode)) return; }
   const inputChar=key===' '?' ':(MORSE[key.toUpperCase()]?key.toUpperCase():MORSE[key]?key:null);
   if(!inputChar) return;
+  if($('main').classList.contains('correct')) return; // already answered; the next item is on its way
+  if(playing&&!(isWordMode||isSentenceMode)){
+    // Answer as soon as the code starts, but not before it is heard or while a miss is replayed.
+    if($('main').classList.contains('wrong')||getCtx().currentTime<audioStart) return;
+    stopAudio();
+  }
   if(inputChar!==' ') flashKey(inputChar);
   const st=curStats();
 
@@ -720,7 +731,25 @@ function handleKey(key, fromKeyer){
   updateStats();
 }
 
-function checkUnlock(){ if(currentSet!=='letters'&&currentSet!=='numbers'&&currentSet!=='mixed') return; const streak=curStats().streak; if(streak===0||streak%10!==0) return; const max=currentSet==='letters'?KOCH.length:currentSet==='numbers'?ALL_NUMS.length:KOCH.length+ALL_NUMS.length; if((unlocked[currentSet]||0)<max){ unlocked[currentSet]++; const c=getChars(),n=c[c.length-1]; showToast('Unlocked: '+n+'  '+MORSE[n]); } }
+const UNLOCK_STREAK=10;
+function unlockMax(){ return {letters:KOCH.length, numbers:ALL_NUMS.length, mixed:KOCH.length+ALL_NUMS.length}[currentSet]||0; }
+function checkUnlock(){
+  const max=unlockMax(), streak=curStats().streak;
+  if(!max||streak===0||streak%UNLOCK_STREAK!==0||(unlocked[currentSet]||0)>=max) return;
+  const before=new Set(getChars());
+  unlocked[currentSet]++;
+  const n=getChars().find(c=>!before.has(c));
+  if(n) showToast('Unlocked: '+n+'  '+MORSE[n]);
+}
+function renderUnlock(){
+  const max=unlockMax(), done=max&&(unlocked[currentSet]||0)>=max, n=curStats().streak%UNLOCK_STREAK;
+  $('s-next').textContent=!max?'—':done?'all':n+'/'+UNLOCK_STREAK;
+  $('next-bar').classList.toggle('on', !!max);
+  $('next-fill').style.width=done?'100%':n*100/UNLOCK_STREAK+'%';
+  // Dim keys that cannot be the answer yet. They still work.
+  const pool=HIGHLIGHT_SETS.has(currentSet)?new Set(getChars()):null;
+  document.querySelectorAll('.key[data-char]').forEach(k=>k.classList.toggle('locked', !!pool&&!pool.has(k.dataset.char)));
+}
 function showToast(msg){ const el=$('unlock-msg'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2500); }
 function updateStats(){
   saveProgress();
@@ -729,6 +758,7 @@ function updateStats(){
   $('s-acc').textContent=st.attempts?Math.round(st.correct/st.attempts*100)+'%':'—';
   const c=getChars();
   $('s-chars').textContent=c?c.length:currentSet==='sentence'?SENTENCES.length:currentSet==='prosigns'?PROSIGNS.length:currentSet==='common'?WORDS.length:'—';
+  renderUnlock();
 }
 function setWpm(v){
   wpm=v;
