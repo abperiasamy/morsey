@@ -1,6 +1,6 @@
 # Morsey — CW Morse Trainer
 
-Version 1.8
+Version 1.9
 
 A single-file, zero-dependency web app for learning to copy Morse code (CW) by ear. Open it in any modern browser — no build step, no install, no network required. Progress is saved locally.
 
@@ -15,7 +15,7 @@ A single-file, zero-dependency web app for learning to copy Morse code (CW) by e
 - **Adjustable speed** — 5–35 WPM character speed, plus optional Farnsworth (QRS) spacing. Default is 20 WPM characters at a 12 WPM overall pace. QRS Off is standard on-air spacing at the selected WPM.
 - **On-screen + physical keyboard** — type your answer, use `Hint` to reveal the pattern, or `Replay` to hear it again.
 - **Paddle on every mode** — a USB paddle or straight key (VBand `[` `]` or Lakey mouse buttons) answers Learn, the copy drills, and Send. Settings chooses Straight, Iambic A, or Iambic B. Send is where you practice sending.
-- **Stats & persistence** — streak, accuracy, and correct count are kept per mode. Progress is stored in the browser for this address and lasts until you press Reset, including after the tab is closed. Other open tabs follow along. Cookies are not used.
+- **Stats & persistence** — streak, accuracy, and correct count are kept per mode. Progress is stored in the browser for this address and lasts until you press Reset, including after the tab is closed. Other open tabs pick up the changes, but each keeps its own mode. Cookies are not used.
 - **CW reference chart** — full letters/numbers/symbols lookup, one tap away.
 - **Mobile-first** — responsive layout tuned for phones through desktop.
 
